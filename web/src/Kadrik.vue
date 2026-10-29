@@ -83,19 +83,27 @@ const style = computed(() => {
   return { transform: `translate(${Math.round(x.value)}px, ${Math.round(y.value)}px)` }
 })
 
-// what of him may show around the button: never below it (that looks like a glitch), the lamp above it,
-// and past the side he is peeking from
+// while he sits in, only the lamp may show above the button: no slivers below it or past the header edge.
+// Peeking or cheering he is free to stick out anywhere; the clip comes back once he has ducked back in.
+let clipTimer = 0
 watchEffect(() => {
   const den = document.getElementById('kadrik-den')
+  const header = document.querySelector('header.top')
+  const out = inDen.value && (cheer.value || side.value !== 'in')
+  clearTimeout(clipTimer)
   if (!den) return
-  const clip = !inDen.value || cheer.value ? 'none' : {
-    in: 'inset(-16px 0 0 0)',
-    top: 'inset(-200px 0 0 0)',
-    bottom: 'inset(-16px 0 0 0)',
-    left: 'inset(-16px 0 0 -200px)',
-    right: 'inset(-16px -200px 0 0)',
-  }[side.value]
-  den.style.clipPath = clip
+  if (!inDen.value) {
+    den.style.clipPath = 'none'
+    header?.classList.remove('kadrik-out')
+  } else if (out) {
+    den.style.clipPath = 'none'
+    header?.classList.add('kadrik-out')
+  } else {
+    clipTimer = window.setTimeout(() => {
+      den.style.clipPath = 'inset(-16px 0 0 0)'
+      header?.classList.remove('kadrik-out')
+    }, 380) // after the duck-back transition
+  }
 })
 
 function later(ms: number, fn: () => void) {
@@ -229,7 +237,7 @@ function peekLater() {
     if (mode.value !== 'hide') return
     room.value = button()?.top ?? 40
     // a thin, scrolled header has no room above or below the button: only the sides then
-    const sides: Side[] = room.value < 30 ? ['right', 'left'] : ['top', 'right', 'left']
+    const sides: Side[] = room.value < 30 ? ['right', 'bottom', 'left'] : ['top', 'right', 'bottom', 'left']
     const choice = sides.filter((s) => s !== lastSide)
     if (!cheer.value) side.value = lastSide = choice[Math.floor(Math.random() * choice.length)] ?? 'top'
     later(1000, () => {
@@ -246,8 +254,7 @@ function onButton(e: Event) {
   if (mode.value !== 'hide') return
   cheer.value = e.type === 'pointerenter'
   room.value = button()?.top ?? 40
-  // happy he is allowed past the header's edge; with a thin header there's no room above, so he hangs below
-  document.querySelector('header.top')?.classList.toggle('kadrik-out', cheer.value)
+  // with a thin header there's no room above, so he hangs out below instead
   side.value = cheer.value ? (room.value >= 60 ? 'top' : 'bottom') : 'in'
 }
 
@@ -263,7 +270,6 @@ function pet() {
   }
   side.value = 'in'
   cheer.value = false
-  document.querySelector('header.top')?.classList.remove('kadrik-out')
   mode.value = 'pet'
   later(2200, () => (mode.value = 'follow'))
 }
