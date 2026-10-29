@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mediasorter: порядок в домашнем архиве фото и видео</title>
+<meta name="description" content="Программа для Windows, macOS и Linux. Находит людей по лицам, раскладывает кадры по сюжетам, ищет по описанию и убирает дубли. Без облака, всё на твоём компьютере.">
+<meta property="og:title" content="Mediasorter">
+<meta property="og:description" content="Порядок в домашнем архиве фото и видео без облака и без ручной сортировки.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mediasorter.shpagin.dev/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/Onest.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/static/app.css?v={{.Ver}}">
+<script type="module" src="/static/app.js?v={{.Ver}}"></script>
+</head>
+<body>
+<header class="bar wrap">
+  <a class="brand" href="/"><img src="/static/mark.svg" alt="" width="28" height="28">Mediasorter</a>
+  <nav aria-label="Разделы">
+    <a href="#can">Что умеет</a>
+    <a href="#needs">Требования</a>
+    <a href="#nas">На NAS</a>
+    <a href="#faq">Вопросы</a>
+    <a href="https://github.com/ishpagin/mediasorter">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero wrap">
+  <div class="pitch">
+    <h1>Наведи порядок в домашнем архиве фото и видео</h1>
+    <p class="lead">Mediasorter сам находит людей по лицам, раскладывает кадры по сюжетам, ищет по описанию словами
+      и помогает за вечер выкинуть дубли и неудачные серии. Всё работает на твоём компьютере, фото никуда не уходят.</p>
+
+    {{with .Release}}
+    <div data-island="download" data-files="{{json .Files}}">
+      <ul class="dl">
+        {{range .Files}}<li><a class="btn" href="{{.URL}}">Скачать для {{.Label}}</a><span>{{.Note}}{{if .MB}}, {{.MB}} МБ{{end}}</span></li>
+        {{end}}
+      </ul>
+    </div>
+    <p class="fine">Бесплатно и с открытым кодом.{{if .Tag}} Версия {{.Tag}} от {{date .Date}}.{{end}}
+      Первый запуск докачает нейросети, около 2 ГБ.</p>
+    {{end}}
+  </div>
+
+  <div class="table" data-island="table" data-tiles="{{json .Tiles}}" data-piles="{{json .Piles}}">
+    <div class="table-in sorted" role="img"
+         aria-label="Снимки разложены по стопкам: Мама, Море, Документы, Серия. В серии обведён лучший кадр.">
+      {{range .Piles}}<span class="pile-name" style="left: {{printf "%.1f" .X}}%">{{.Name}}</span>{{end}}
+      {{range .Tiles}}<div class="print{{if .Best}} best{{end}}" style="left: {{printf "%.1f" .X}}%; top: {{printf "%.1f" .Y}}%; transform: rotate({{printf "%.1f" .Rot}}deg)"><span>{{.Photo}}</span>
+        {{- if .Best}}<svg class="loop" viewBox="19 1 30 30" preserveAspectRatio="none" aria-hidden="true"><path d="M44.2 9C47.2 15.6 43.4 23.6 35.6 25.8C28 28 21.2 23.4 21.4 16.2C21.6 8.6 28.6 3.6 36.4 4.4C41.8 5 45.6 8.6 46.4 13.8" pathLength="100"/></svg>{{end}}</div>
+      {{end}}
+    </div>
+  </div>
+</section>
+
+<section id="can" class="wrap">
+  <h2>Что умеет</h2>
+  <dl class="can">
+    <div><dt>Люди без образцов</dt>
+      <dd>Находит все лица и сам группирует их по людям. Подписываешь человека один раз, и все его фото и видео за годы
+        собраны на одной странице. На открытом наборе LFW группировка находит 98,9% снимков человека и ошибается в 0,2%.</dd></div>
+    <div><dt>32 сюжета</dt>
+      <dd>Море, горы, закат, еда, кошки, дети, документы, чеки, скриншоты, мемы. Раскладывает сам, разметка не нужна.</dd></div>
+    <div><dt>Поиск словами</dt>
+      <dd>"Торт со свечами", "паспорт", "кошка на диване". На русском или английском.</dd></div>
+    <div><dt>Дубли и серии</dt>
+      <dd>Собирает похожие кадры в стопки и оценивает резкость, лица и экспозицию. Лучший оставляешь одной кнопкой.
+        Копии находит, даже если они пересланы, уменьшены, лежат как HEIC и JPEG или RAW и JPEG в разных папках.</dd></div>
+    <div><dt>Подборки</dt>
+      <dd>Собери фото для бабушки или друзей, упакуй в ZIP и отправь. Есть раскладка по людям: каждый файл сам уходит
+        в подборки тех, кто на нём.</dd></div>
+    <div><dt>Ничего не теряется</dt>
+      <dd>Удаляет без лишних вопросов, но Ctrl+Z возвращает, а удалённое лежит в карантине, пока ты сам его не очистишь.
+        Архив программа только читает, файлы меняются лишь по твоим действиям.</dd></div>
+    <div><dt>Фото и видео</dt>
+      <dd>JPEG, HEIC, PNG, WebP, RAW (CR3, CR2, NEF, ARW, DNG), MP4, MOV, MKV, AVI. Лица в видео ищет по кадрам.
+        Даты берёт из EXIF, места съёмки определяет по GPS без интернета.</dd></div>
+    <div><dt>Без облака</dt>
+      <dd>Никаких учётных записей и подписок. Нейросети работают на твоём компьютере, интернет нужен только чтобы
+        один раз их скачать.</dd></div>
+  </dl>
+</section>
+
+<section class="wrap">
+  <h2>Как начать</h2>
+  <ol class="steps">
+    <li><b>Скачай</b> программу для своей системы и распакуй. На Mac перетащи её в "Программы" и в первый раз открой
+      через правый щелчок, "Открыть". Windows может предупредить, что защитила компьютер: "Подробнее", "Выполнить в
+      любом случае". Платной подписи у программы нет.</li>
+    <li><b>Выбери папки</b> с фото и видео. Подпапки войдут сами, папка на NAS тоже подойдёт.</li>
+    <li><b>Нажми "Начать".</b> Люди, сюжеты и стопки появляются по мере разбора. Новые фото программа находит сама
+      при запуске.</li>
+  </ol>
+</section>
+
+<section id="needs" class="wrap">
+  <h2>Что нужно от компьютера</h2>
+  <div class="scroll">
+    <table class="reqs">
+      <thead><tr><th scope="col"></th><th scope="col">Хватит</th><th scope="col">Будет быстро</th></tr></thead>
+      <tbody>
+        {{range .Reqs}}<tr><th scope="row">{{.What}}</th><td>{{.Min}}</td><td>{{.Good}}</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Тяжело только первому разбору архива. Потом программа берёт лишь новые файлы, а поиск и просмотр
+    летают на любом компьютере.</p>
+</section>
+
+<section id="nas" class="wrap">
+  <h2>Архив на NAS</h2>
+  <p class="text">Если фото лежат на сетевом хранилище и разбирать их хочется круглосуточно, Mediasorter ставится
+    сервером в Docker на NAS или домашний компьютер с x64. Открывается он в браузере или из программы,
+    через "Сервер в сети". Как поставить, написано <a href="https://github.com/ishpagin/mediasorter#сервер-на-nas-или-домашнем-компьютере-docker">в README</a>.</p>
+</section>
+
+<section id="faq" class="wrap">
+  <h2>Вопросы</h2>
+  <div class="faq">
+    <details><summary>Мои фото куда-нибудь отправляются?</summary>
+      <p>Нет. Лица, сюжеты и поиск считаются на твоём компьютере. В интернет программа ходит только за нейросетями
+        при первом запуске и за обновлениями.</p></details>
+    <details><summary>Можно случайно удалить что-то нужное?</summary>
+      <p>Удалённое уезжает в папку <code>_photosorter_deleted</code> рядом с архивом. Ctrl+Z возвращает несколько
+        последних шагов, а насовсем место освобождается, только когда ты сам удалишь эту папку.</p></details>
+    <details><summary>У меня Mac на Intel</summary>
+      <p>Сборки для Mac на Intel нет. Можно поставить сервер в Docker на любом другом компьютере дома и открыть его
+        в браузере на Mac.</p></details>
+    <details><summary>Обязательно нужна видеокарта?</summary>
+      <p>Нет, на процессоре всё работает, только первый разбор идёт дольше. Видеокарту программа подключает сама:
+        на Windows любую, на Mac Apple Silicon, на Linux NVIDIA.</p></details>
+    <details><summary>Где хранится разметка?</summary>
+      <p>В базе на твоём компьютере: на Windows в <code>%LOCALAPPDATA%\Mediasorter</code>, на Mac в
+        <code>~/Library/Caches/Mediasorter</code>, на Linux в <code>~/.cache/mediasorter</code>. Если её не трогать,
+        имена людей и подборки переживут обновление программы.</p></details>
+    <details><summary>Можно использовать в работе?</summary>
+      <p>Код открыт, но веса нейросети для лиц (InsightFace buffalo_l) разрешены только для некоммерческого
+        использования. Для домашнего архива всё в порядке.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="foot wrap">
+  <span>Mediasorter, {{.Year}}</span>
+  <a href="https://github.com/ishpagin/mediasorter">Исходники</a>
+  <a href="https://github.com/ishpagin/mediasorter/releases">Все версии</a>
+  <a href="https://github.com/ishpagin/mediasorter/issues">Сообщить об ошибке</a>
+</footer>
+</body>
+</html>
