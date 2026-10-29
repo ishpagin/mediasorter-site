@@ -1,7 +1,7 @@
 # MR (pull_request): build the islands and the server, a green check is needed to merge.
-# Push to master (= a merged MR): the same, then push that commit to Amvera's git, it builds the Dockerfile.
+# Push to master (= a merged MR): the same, then deploy through amvera-edge (the site shares a container with ss).
 # Rollback: Actions, "Run workflow", put any older commit or tag in "ref": it is checked and deployed the same way.
-# Done means the live site answers with X-Revision equal to the deployed commit; until then the old one keeps serving.
+# Done means the site answers through edge with X-Revision equal to the deployed commit; until then the old one keeps serving.
 on:
   push:
     branches: [master]
@@ -28,20 +28,6 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           AMVERA_SSH_KEY: ${{ secrets.AMVERA_SSH_KEY }} # its public half is added in Amvera's account settings
-        run: |
-          cd src
-          sha=$(git rev-parse HEAD)
-          # the commit Amvera gets carries its own sha in REVISION, the site echoes it back
-          echo "$sha" > REVISION
-          git -c user.name=deploy -c user.email=deploy@pillow commit -qam "deploy $sha"
-          key=$(mktemp) && trap 'rm -f "$key"' EXIT
-          printf '%s\n' "$AMVERA_SSH_KEY" > "$key"
-          GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
-            git push -q --force ssh://git@git.waw0.amvera.ru/ishpartko/mediasorter-site.git HEAD:master
-          for i in $(seq 60); do
-            live=$(curl -fsSI -m 10 https://mediasorter.shpagin.dev/ | tr -d '\r' | sed -n 's/^x-revision: //Ip' || true) # 503 while Amvera restarts it: keep waiting
-            [ "$live" = "$sha" ] && { echo "live: $sha"; exit 0; }
-            sleep 10
-          done
-          echo "Amvera не выкатила $sha за 10 минут, на сайте всё ещё ${live:-?}" >&2
-          exit 1
+        # the site lives in one Amvera container with the other small apps, see ishpagin/amvera-edge: deploy.sh
+        # stages this commit, rebuilds the whole bundle and waits until the site answers with this sha
+        run: bash /var/lib/forgejo-runner/edge/edge/deploy.sh app site src
