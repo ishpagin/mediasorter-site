@@ -20,7 +20,7 @@
   <a class="brand" href="/"><img src="/static/mark.svg" alt="" width="28" height="28">Mediasorter</a>
   <nav aria-label="Разделы">
     <a href="#can">Что умеет</a>
-    <a href="#needs">Требования</a>
+    <a href="#download">Скачать</a>
     <a href="#nas">На NAS</a>
     <a href="#faq">Вопросы</a>
     <a href="https://github.com/ishpagin/mediasorter">GitHub</a>
@@ -42,7 +42,7 @@
       </ul>
     </div>
     <p class="fine">Бесплатно и с открытым кодом.{{if .Tag}} Версия {{.Tag}} от {{date .Date}}.{{end}}
-      Первый запуск докачает нейросети, около 2 ГБ.</p>
+      Первый запуск докачает нейросети, около 2 ГБ. <a href="#download">Что нужно от компьютера</a></p>
     {{end}}
   </div>
 
@@ -97,19 +97,28 @@
   </ol>
 </section>
 
-<section id="needs" class="wrap">
-  <h2>Что нужно от компьютера</h2>
-  <div class="scroll">
-    <table class="reqs">
-      <thead><tr><th scope="col"></th><th scope="col">Хватит</th><th scope="col">Будет быстро</th></tr></thead>
-      <tbody>
-        {{range .Reqs}}<tr><th scope="row">{{.What}}</th><td>{{.Min}}</td><td>{{.Good}}</td></tr>
-        {{end}}
-      </tbody>
-    </table>
+<section id="download" class="wrap">
+  <h2>Скачать</h2>
+  {{with .Release}}
+  <div class="platforms" data-island="platforms" data-files="{{json .Files}}">
+    {{range .Files}}
+    <div class="platform">
+      <h3>{{.Label}}</h3>
+      <a class="btn" href="{{.URL}}">Скачать для {{.Label}}{{if .MB}}, {{.MB}} МБ{{end}}</a>
+      <table class="reqs">
+        <thead><tr><th scope="col"></th><th scope="col">Запустится</th><th scope="col">Будет быстро</th></tr></thead>
+        <tbody>
+          {{range .Reqs}}<tr><th scope="row">{{.What}}</th><td>{{.Min}}</td><td>{{or .Good "то же"}}</td></tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{end}}
   </div>
-  <p class="note">Тяжело только первому разбору архива. Потом программа берёт лишь новые файлы, а поиск и просмотр
-    летают на любом компьютере.</p>
+  {{end}}
+  <p class="note">На время первого разбора программе нужно 5-6 ГБ свободной памяти: столько занимают нейросети.
+    20 тысяч файлов Mac с M3 Max разбирает за 2-2.5 часа, обычный 4-ядерный ноутбук примерно за ночь.
+    Потом программа берёт только новые файлы, а поиск и просмотр работают быстро на любом компьютере.</p>
 </section>
 
 <section id="nas" class="wrap">

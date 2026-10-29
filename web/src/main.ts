@@ -1,10 +1,11 @@
-// Islands: Go renders the page, these components take over the parts that move. Props come from data-props.
+// Islands: Go renders the page, these components take over the parts that move. Props come from data-* attributes.
 import { createApp, type Component } from 'vue'
 import './style.css'
 import Download from './Download.vue'
 import Table from './Table.vue'
+import Platforms from './Platforms.vue'
 
-const islands: Record<string, Component> = { download: Download, table: Table }
+const islands: Record<string, Component> = { download: Download, table: Table, platforms: Platforms }
 
 for (const el of document.querySelectorAll<HTMLElement>('[data-island]')) {
   const c = islands[el.dataset.island ?? '']

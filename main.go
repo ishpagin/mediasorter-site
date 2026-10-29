@@ -29,7 +29,7 @@ var pageSrc string
 //go:embed all:web/dist
 var dist embed.FS
 
-// File: one download of a release
+// File: one download of a release, with what the system needs to run it
 type File struct {
 	OS    string `json:"os"` // windows | mac | linux, matched against the visitor's system
 	Label string `json:"label"`
@@ -37,6 +37,14 @@ type File struct {
 	Name  string `json:"-"`
 	URL   string `json:"url"`
 	MB    int    `json:"mb"`
+	Reqs  []Req  `json:"reqs"`
+}
+
+// Req: one row of the requirements, what it runs on and what makes it fast
+type Req struct {
+	What string `json:"what"`
+	Min  string `json:"min"`
+	Good string `json:"good"`
 }
 
 type Release struct {
@@ -46,10 +54,29 @@ type Release struct {
 }
 
 func files() []File {
+	// memory: the first scan holds the models and takes 5-7 GB itself (measured, see README of mediasorter)
 	out := []File{
-		{OS: "windows", Label: "Windows", Note: "10 и 11, x64", Name: "Mediasorter-windows-x64.zip"},
-		{OS: "mac", Label: "macOS", Note: "Apple Silicon, M1 и новее", Name: "Mediasorter-macos-arm64.zip"},
-		{OS: "linux", Label: "Linux", Note: "x64, нужен WebKitGTK 4.1", Name: "Mediasorter-linux-x64.tar.gz"},
+		{OS: "windows", Label: "Windows", Note: "10 и 11, x64", Name: "Mediasorter-windows-x64.zip", Reqs: []Req{
+			{"Система", "Windows 10 версии 1903 и новее или Windows 11, 64-битная", ""},
+			{"Процессор", "64-битный, 4 ядра", "8 ядер и больше"},
+			{"Память", "8 ГБ, но первый разбор пойдёт через файл подкачки и в разы медленнее", "16 ГБ"},
+			{"Видеокарта", "не нужна", "любая с DirectX 12: NVIDIA, AMD или Intel, подключится сама"},
+			{"Диск", "5 ГБ свободно", "SSD"},
+		}},
+		{OS: "mac", Label: "macOS", Note: "Apple Silicon, M1 и новее", Name: "Mediasorter-macos-arm64.zip", Reqs: []Req{
+			{"Система", "macOS 11 Big Sur и новее", ""},
+			{"Процессор", "Apple M1 и новее. На Mac с Intel не запустится", "M1 Pro и выше"},
+			{"Память", "8 ГБ, но во время первого разбора macOS уйдёт в своп и всё замедлится", "16 ГБ"},
+			{"Видеокарта", "встроенная, подключается сама", ""},
+			{"Диск", "5 ГБ свободно", ""},
+		}},
+		{OS: "linux", Label: "Linux", Note: "x64, нужен WebKitGTK 4.1", Name: "Mediasorter-linux-x64.tar.gz", Reqs: []Req{
+			{"Система", "x64 с glibc 2.34 и WebKitGTK 4.1: Ubuntu 22.04, Debian 12, Fedora 36 или новее", ""},
+			{"Процессор", "64-битный, 4 ядра", "8 ядер и больше"},
+			{"Память", "8 ГБ, если на время первого разбора закрыть браузер", "16 ГБ"},
+			{"Видеокарта", "не нужна", "NVIDIA с драйвером 525 и новее, программа один раз докачает CUDA (1.5 ГБ)"},
+			{"Диск", "5 ГБ свободно (8 ГБ с NVIDIA)", "SSD"},
+		}},
 	}
 	for i := range out {
 		out[i].URL = "https://github.com/" + repo + "/releases/latest/download/" + out[i].Name
@@ -150,17 +177,6 @@ func table() ([]Pile, []Tile) {
 	return piles, tiles
 }
 
-// Req: one row of the "what it needs" table
-type Req struct{ What, Min, Good string }
-
-var reqs = []Req{
-	{"Система", "Windows 10, macOS 11 на Apple Silicon, Linux x64", "то же"},
-	{"Процессор", "любой 64-битный, 4 ядра", "8 ядер и больше"},
-	{"Память", "TODO", "TODO"},
-	{"Видеокарта", "не нужна", "любая на Windows, Apple Silicon, NVIDIA на Linux"},
-	{"Диск", "5 ГБ (8 ГБ на Linux с NVIDIA)", "SSD"},
-}
-
 func main() {
 	page := template.Must(template.New("page").Funcs(template.FuncMap{
 		"json": func(v any) (string, error) { // props for a Vue island, escaped by the attribute context
@@ -196,7 +212,7 @@ func main() {
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		var buf bytes.Buffer
 		err := page.Execute(&buf, map[string]any{
-			"Release": rel.Load(), "Piles": piles, "Tiles": tiles, "Reqs": reqs, "Ver": ver, "Year": time.Now().Year(),
+			"Release": rel.Load(), "Piles": piles, "Tiles": tiles, "Ver": ver, "Year": time.Now().Year(),
 		})
 		if err != nil {
 			log.Print(err)
