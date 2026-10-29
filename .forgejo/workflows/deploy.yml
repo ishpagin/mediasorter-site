@@ -37,7 +37,7 @@ jobs:
           key=$(mktemp) && trap 'rm -f "$key"' EXIT
           printf '%s\n' "$AMVERA_SSH_KEY" > "$key"
           GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
-            git push -q --force ssh://git.waw0.amvera.ru/ishpartko/mediasorter-site.git HEAD:master
+            git push -q --force ssh://git@git.waw0.amvera.ru/ishpartko/mediasorter-site.git HEAD:master
           for i in $(seq 60); do
             live=$(curl -fsSI -m 10 https://mediasorter.shpagin.dev/ | tr -d '\r' | sed -n 's/^x-revision: //Ip')
             [ "$live" = "$sha" ] && { echo "live: $sha"; exit 0; }
