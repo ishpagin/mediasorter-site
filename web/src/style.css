@@ -56,6 +56,7 @@ h1, h2, h3 { font-family: Unbounded, Manrope, sans-serif; font-weight: 600; line
 
 /* header */
 header.top { position: sticky; top: 0; z-index: 30; padding: 40px 0 0; border-bottom: 1px solid transparent;
+  overflow: clip; overflow-clip-margin: 4px; /* Кадрик hides in here: what sticks out past the header is cut off */
   transition: padding .2s, background-color .2s, border-color .2s; }
 /* once the page scrolls the header gets a backdrop and gets thinner */
 header.top.stuck { padding: 12px 0; background: color-mix(in srgb, var(--bg) 88%, transparent);
@@ -304,6 +305,9 @@ footer.foot nav { display: flex; gap: 20px; flex-wrap: wrap; margin-right: auto;
 @keyframes flop { from { transform: rotate(-30deg) translateY(-10px); } }
 .kadrik .hop { animation: hop .35s ease-out 2 alternate; }
 .kadrik .cheer { animation: hop .3s ease-out infinite alternate; }
+.kadrik .shiver { animation: shiver .12s linear infinite alternate; }
+@keyframes shiver { from { transform: translateX(-1.5px) rotate(-1deg); } to { transform: translateX(1.5px) rotate(1deg); } }
+header.top.kadrik-out { overflow: visible; }
 @keyframes hop { to { transform: translateY(-14px); } }
 @media (prefers-reduced-motion: reduce) { .kadrik * { animation: none !important; } }
 

@@ -64,9 +64,10 @@ type File struct {
 	Name  string `json:"-"`
 	URL   string `json:"url"`
 	MB    int    `json:"mb"`
-	Sys   string `json:"sys"` // which system versions it runs on
-	Mem   string `json:"mem"` // what happens with 8 GB of memory, it differs per system
-	How   string `json:"how"` // first launch, including how to get past the unsigned-app warning
+	Sys   string `json:"sys"`  // which system versions it runs on
+	Mem   string `json:"mem"`  // what happens with 8 GB of memory, it differs per system
+	How   string `json:"how"`  // first launch, including how to get past the unsigned-app warning
+	Help  string `json:"help"` // the OS vendor's own page about that warning, so it doesn't look like we push a virus
 	Reqs  []Req  `json:"reqs"`
 }
 
@@ -87,18 +88,20 @@ func files() []File {
 	// memory: the first scan holds the models and takes 5-7 GB itself (measured, see README of mediasorter)
 	out := []File{
 		{OS: "windows", Label: "Windows", Note: "10 и 11, x64", Name: "Mediasorter-windows-x64.zip",
-			Sys: "Windows 10 версии 1903 и новее или Windows 11, 64-битная",
-			Mem: "Запустится, но первый разбор пойдёт через файл подкачки и в разы медленнее",
-			How: "Распакуй и запусти Mediasorter.exe. Если Windows скажет \"защитила компьютер\", нажми Подробнее, потом Выполнить в любом случае. Она пугает, потому что у программы нет платной подписи.",
+			Sys:  "Windows 10 версии 1903 и новее или Windows 11, 64-битная",
+			Mem:  "Запустится, но первый разбор пойдёт через файл подкачки и в разы медленнее",
+			How:  "Распакуй и запусти Mediasorter.exe. Если Windows скажет \"защитила компьютер\", нажми Подробнее, потом Выполнить в любом случае. Она пугает, потому что у программы нет платной подписи.",
+			Help: "https://learn.microsoft.com/ru-ru/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/",
 			Reqs: []Req{
 				{"Процессор", "64-битный, 4 ядра", "8 ядер и больше"},
 				{"Видеокарта", "Не нужна", "Любая с DirectX 12: NVIDIA, AMD или Intel, подключится сама"},
 				{"Диск", "5 ГБ свободно", "SSD"},
 			}},
 		{OS: "mac", Label: "macOS", Note: "Apple Silicon, M1 и новее", Name: "Mediasorter-macos-arm64.zip",
-			Sys: "macOS 11 Big Sur и новее",
-			Mem: "Запустится, но на первом разборе macOS уйдёт в своп и всё замедлится",
-			How: "Перетащи в Программы. В первый раз macOS не даст открыть: зайди в Системные настройки, Конфиденциальность и безопасность и нажми Всё равно открыть.",
+			Sys:  "macOS 11 Big Sur и новее",
+			Mem:  "Запустится, но на первом разборе macOS уйдёт в своп и всё замедлится",
+			How:  "Перетащи в Программы. В первый раз macOS не даст открыть: зайди в Системные настройки, Конфиденциальность и безопасность и нажми Всё равно открыть.",
+			Help: "https://support.apple.com/ru-ru/102445",
 			Reqs: []Req{
 				{"Процессор", "Apple M1 и новее. На Mac с Intel не запустится", "M1 Pro и выше"},
 				{"Видеокарта", "Встроенная, подключается сама", ""},
@@ -164,10 +167,11 @@ func main() {
 			b, err := json.Marshal(v)
 			return string(b), err
 		},
-		"inc":    func(i int) int { return i + 1 },
-		"add":    func(a, b int) int { return a + b },
-		"split":  strings.Fields,
-		"splitc": func(s string) []string { return strings.Split(s, ":") },
+		"inc":       func(i int) int { return i + 1 },
+		"helpLabel": helpLabel,
+		"add":       func(a, b int) int { return a + b },
+		"split":     strings.Fields,
+		"splitc":    func(s string) []string { return strings.Split(s, ":") },
 		"dict": func(kv ...any) map[string]any { // args for {{template}}: "key", value, ...
 			m := map[string]any{}
 			for i := 0; i+1 < len(kv); i += 2 {
@@ -254,4 +258,12 @@ func env(name, def string) string {
 		return v
 	}
 	return def
+}
+
+// helpLabel: the link text for File.Help, naming whose page it is
+func helpLabel(os string) string {
+	if os == "mac" {
+		return "Почему так и что это значит, объясняет Apple."
+	}
+	return "Что это за предупреждение, объясняет Microsoft."
 }

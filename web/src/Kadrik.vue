@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Кадрик: follows the mouse around the page. A click knocks him over and he runs off to hide behind the
-// header's "Скачать". He's bigger than the button, so his head or tracks always stick out; now and then he leans
-// out further from a different side, and waves when the mouse is on that button. A click there gets him petted.
+// header's "Скачать". The header's edges cut him off, so only what fits beside the button shows; scared, he
+// shivers and now and then peeks out from a side for a second. With the mouse on that button he pops out and
+// waves. A click there gets him petted.
 // He can be dragged around, and he loves it.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
@@ -48,7 +49,7 @@ const name = computed(() => {
     case 'bonk': return 'bonk'
     case 'fallen': return 'fallen'
     case 'flee': return 'flee'
-    case 'hide': return cheer.value ? 'wave' : 'peek'
+    case 'hide': return cheer.value ? 'wave' : 'scared'
     case 'pet': return 'pet'
     case 'drag': return 'drag'
     case 'drop': return 'wave'
@@ -61,23 +62,21 @@ const anim = computed(() => ({
   flop: mode.value === 'fallen',
   hop: mode.value === 'drop',
   cheer: cheer.value,
+  shiver: mode.value === 'hide' && !cheer.value && side.value === 'in' && !still,
 }))
 
 const style = computed(() => {
   if (inDen.value) {
-    // centred on the button and sticking out above and below it; pushed down when the thin sticky header
-    // leaves no room above, then leaning out past one edge (upside down from below, sideways at the sides)
-    const kh = H
+    // centred on the button; the header clips whatever sticks out past its edges. Peeking, he leans out past
+    // one side of the button (upside down from below, sideways at the sides)
     const { w, h } = btn.value
-    const over = kh / 2 - h / 2
-    const base = Math.max(0, over - (room.value - 4))
     const lean = cheer.value ? LEAN * 1.6 : LEAN
     const [dx, dy, r] = {
-      in: [0, base, 0],
-      top: [0, base - Math.max(0, Math.min(lean, room.value - 4 - (over - base))), 0],
-      bottom: [0, base + lean, 180],
-      left: [-(w / 2), base, -90],
-      right: [w / 2, base, 90],
+      in: [0, H / 2 - h / 2 - 8, 0], // sunk down, only the lamp shows above the button
+      top: [0, H / 2 - h / 2 - 8 - Math.min(lean + 22, room.value + 8), 0],
+      bottom: [0, h / 2 + lean, 180],
+      left: [-(w / 2 + 6), 8, -90],
+      right: [w / 2 + 6, 8, 90],
     }[side.value]
     return { transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(${r}deg)` }
   }
@@ -210,14 +209,15 @@ function poked() {
 }
 
 function peekLater() {
-  // hidden for 2-4 s, then out from a side he didn't use last time, then back in
-  later(2000 + Math.random() * 2000, () => {
+  // hidden for 3-6 s, then out from a side he didn't use last time for a second, then quickly back in
+  later(3000 + Math.random() * 3000, () => {
     if (mode.value !== 'hide') return
-    const sides: Side[] = ['top', 'right', 'bottom', 'left']
-    const choice = sides.filter((s) => s !== lastSide)
     room.value = button()?.top ?? 40
+    // a thin, scrolled header has no room above or below the button: only the sides then
+    const sides: Side[] = room.value < 30 ? ['right', 'left'] : ['top', 'right', 'left']
+    const choice = sides.filter((s) => s !== lastSide)
     if (!cheer.value) side.value = lastSide = choice[Math.floor(Math.random() * choice.length)] ?? 'top'
-    later(1400, () => {
+    later(1000, () => {
       if (mode.value !== 'hide') return
       if (cheer.value) return peekLater()
       side.value = 'in'
@@ -231,7 +231,8 @@ function onButton(e: Event) {
   if (mode.value !== 'hide') return
   cheer.value = e.type === 'pointerenter'
   room.value = button()?.top ?? 40
-  // no room above a scrolled, thin header: he hangs out below the button instead
+  // happy he is allowed past the header's edge; with a thin header there's no room above, so he hangs below
+  document.querySelector('header.top')?.classList.toggle('kadrik-out', cheer.value)
   side.value = cheer.value ? (room.value >= 60 ? 'top' : 'bottom') : 'in'
 }
 
@@ -247,6 +248,7 @@ function pet() {
   }
   side.value = 'in'
   cheer.value = false
+  document.querySelector('header.top')?.classList.remove('kadrik-out')
   mode.value = 'pet'
   later(2200, () => (mode.value = 'follow'))
 }
