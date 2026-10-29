@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Кадрик: follows the mouse around the page. A click knocks him over and he runs off to hide behind the
-// header's "Скачать", peeking out from a different side now and then, and out and waving when the mouse is on
-// that button; a click there gets him petted.
+// header's "Скачать". He's bigger than the button, so his head or tracks always stick out; now and then he leans
+// out further from a different side, and waves when the mouse is on that button. A click there gets him petted.
 // He can be dragged around, and he loves it.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
@@ -14,8 +14,7 @@ type Side = 'in' | 'top' | 'right' | 'bottom' | 'left'
 const W = 84
 const H = Math.round((W * 150) / 132) // the pose files are 132 x 150
 const GAP = 60 // how close he rolls up to the cursor
-const DEN = 0.4 // behind the header button he shrinks to fit under it whole
-const OUT = 20 // px of him that shows when he peeks out
+const LEAN = 22 // px further out when he peeks
 const IDLE = 10_000 // asleep after this long without the mouse moving
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -66,22 +65,23 @@ const anim = computed(() => ({
 
 const style = computed(() => {
   if (inDen.value) {
-    // centred under the button, then leaning out past one of its edges (upside down from below, sideways at the sides)
-    const kh = H * DEN
+    // centred on the button and sticking out above and below it; pushed down when the thin sticky header
+    // leaves no room above, then leaning out past one edge (upside down from below, sideways at the sides)
+    const kh = H
     const { w, h } = btn.value
-    const out = (edge: number, vis: number) => edge / 2 - kh / 2 + vis // shift so `vis` px of him clear that edge
-    const v = Math.min(cheer.value ? OUT * 1.6 : OUT, room.value - 2)
+    const over = kh / 2 - h / 2
+    const base = Math.max(0, over - (room.value - 4))
+    const lean = cheer.value ? LEAN * 1.6 : LEAN
     const [dx, dy, r] = {
-      in: [0, 0, 0],
-      top: [0, -out(h, v), 0],
-      bottom: [0, out(h, cheer.value ? OUT * 1.6 : OUT), 180],
-      left: [-out(w, OUT), 0, -90],
-      right: [out(w, OUT), 0, 90],
+      in: [0, base, 0],
+      top: [0, base - Math.max(0, Math.min(lean, room.value - 4 - (over - base))), 0],
+      bottom: [0, base + lean, 180],
+      left: [-(w / 2), base, -90],
+      right: [w / 2, base, 90],
     }[side.value]
-    return { transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(${r}deg) scale(${DEN})` }
+    return { transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(${r}deg)` }
   }
-  const s = mode.value === 'flee' ? ` scale(${DEN})` : ''
-  return { transform: `translate(${Math.round(x.value)}px, ${Math.round(y.value)}px)${s}` }
+  return { transform: `translate(${Math.round(x.value)}px, ${Math.round(y.value)}px)` }
 })
 
 function later(ms: number, fn: () => void) {
@@ -148,6 +148,11 @@ function onMove(e: PointerEvent) {
   }
 }
 
+// the header gets thinner once the page scrolls: less room above the button
+function onScroll() {
+  if (mode.value === 'hide') room.value = button()?.top ?? room.value
+}
+
 function onLeave(e: PointerEvent) {
   if (!e.relatedTarget && mode.value === 'follow') mode.value = 'sleep'
 }
@@ -186,16 +191,19 @@ function poked() {
   later(2400, () => {
     const r = button()
     if (!r) return pet() // no button on this screen width: nowhere to hide
-    // drive to the button's centre, shrinking on the way, then slip under it
+    // drive to the button's centre, then slip under it
     mode.value = 'flee'
     left.value = false
-    x.value = r.left + scrollX + r.width / 2 - (W * DEN) / 2
-    y.value = r.top + scrollY + r.height / 2 - (H * DEN) / 2
+    x.value = r.left + scrollX + r.width / 2 - W / 2
+    y.value = r.top + scrollY + r.height / 2 - H / 2
   })
   later(3300, () => {
     const r = button()
-    if (r) btn.value = { w: r.width, h: r.height }
-    side.value = still ? 'top' : 'in'
+    if (r) {
+      btn.value = { w: r.width, h: r.height }
+      room.value = r.top
+    }
+    side.value = 'in'
     mode.value = 'hide'
     if (!still) peekLater()
   })
@@ -224,7 +232,7 @@ function onButton(e: Event) {
   cheer.value = e.type === 'pointerenter'
   room.value = button()?.top ?? 40
   // no room above a scrolled, thin header: he hangs out below the button instead
-  side.value = cheer.value ? (room.value >= 30 ? 'top' : 'bottom') : still ? 'top' : 'in'
+  side.value = cheer.value ? (room.value >= 60 ? 'top' : 'bottom') : 'in'
 }
 
 function pet() {
@@ -247,6 +255,7 @@ onMounted(() => {
   home()
   addEventListener('pointermove', onMove, { passive: true })
   document.documentElement.addEventListener('pointerleave', onLeave)
+  addEventListener('scroll', onScroll, { passive: true })
   const hb = document.getElementById('hideout')
   hb?.addEventListener('pointerenter', onButton)
   hb?.addEventListener('pointerleave', onButton)
@@ -258,6 +267,7 @@ onBeforeUnmount(() => {
   clearTimers()
   removeEventListener('pointermove', onMove)
   document.documentElement.removeEventListener('pointerleave', onLeave)
+  removeEventListener('scroll', onScroll)
   const hb = document.getElementById('hideout')
   hb?.removeEventListener('pointerenter', onButton)
   hb?.removeEventListener('pointerleave', onButton)
