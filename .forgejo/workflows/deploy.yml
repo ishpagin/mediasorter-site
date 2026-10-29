@@ -27,15 +27,17 @@ jobs:
       - name: deploy
         if: github.event_name != 'pull_request'
         env:
-          AMVERA_USER: ${{ secrets.AMVERA_USER }}
-          AMVERA_PASSWORD: ${{ secrets.AMVERA_PASSWORD }}
+          AMVERA_SSH_KEY: ${{ secrets.AMVERA_SSH_KEY }} # its public half is added in Amvera's account settings
         run: |
           cd src
           sha=$(git rev-parse HEAD)
           # the commit Amvera gets carries its own sha in REVISION, the site echoes it back
           echo "$sha" > REVISION
           git -c user.name=deploy -c user.email=deploy@pillow commit -qam "deploy $sha"
-          git push -q --force "https://${AMVERA_USER}:${AMVERA_PASSWORD}@git.waw0.amvera.ru/ishpartko/mediasorter-site" HEAD:master
+          key=$(mktemp) && trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$AMVERA_SSH_KEY" > "$key"
+          GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+            git push -q --force ssh://git.waw0.amvera.ru/ishpartko/mediasorter-site.git HEAD:master
           for i in $(seq 60); do
             live=$(curl -fsSI -m 10 https://mediasorter.shpagin.dev/ | tr -d '\r' | sed -n 's/^x-revision: //Ip')
             [ "$live" = "$sha" ] && { echo "live: $sha"; exit 0; }
