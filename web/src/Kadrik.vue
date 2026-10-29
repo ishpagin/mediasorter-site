@@ -4,7 +4,7 @@
 // shivers and now and then peeks out from a side for a second. With the mouse on that button he pops out and
 // waves. A click there gets him petted.
 // He can be dragged around, and he loves it.
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
 
 const art = import.meta.glob<string>('./kadrik/*.svg', { query: '?raw', import: 'default', eager: true })
 const pose = (name: string) => art[`./kadrik/${name}.svg`] ?? ''
@@ -81,6 +81,21 @@ const style = computed(() => {
     return { transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(${r}deg)` }
   }
   return { transform: `translate(${Math.round(x.value)}px, ${Math.round(y.value)}px)` }
+})
+
+// what of him may show around the button: never below it (that looks like a glitch), the lamp above it,
+// and past the side he is peeking from
+watchEffect(() => {
+  const den = document.getElementById('kadrik-den')
+  if (!den) return
+  const clip = !inDen.value || cheer.value ? 'none' : {
+    in: 'inset(-16px 0 0 0)',
+    top: 'inset(-200px 0 0 0)',
+    bottom: 'inset(-16px 0 0 0)',
+    left: 'inset(-16px 0 0 -200px)',
+    right: 'inset(-16px -200px 0 0)',
+  }[side.value]
+  den.style.clipPath = clip
 })
 
 function later(ms: number, fn: () => void) {
