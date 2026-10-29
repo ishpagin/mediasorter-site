@@ -315,3 +315,15 @@ header.top.kadrik-out { overflow: visible; }
 .hero .wrap > *, .lanes > *, .vign > *, .log > *, .platform > *, .faq > *, .pace > *, .frame, .slot, .cp { min-width: 0; }
 @media (max-width: 480px) { .hideout { display: none; } } /* the hero has the big button right below */
 .hero .small b { color: var(--ink); font-weight: 700; }
+
+/* license tooltip: on hover, keyboard focus or a tap; stays open while the pointer is over it, so the links work */
+.tip { position: relative; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; cursor: help; }
+.tip:focus-visible { outline-offset: 2px; }
+.tip-body { position: absolute; left: 0; bottom: 100%; z-index: 40; width: min(340px, 80vw); margin-bottom: 8px;
+  padding: 12px 14px; background: var(--sheet); color: var(--ink); border: 1px solid var(--rule);
+  box-shadow: 0 12px 30px -16px rgba(0,0,0,.6); font: 400 14px/1.5 Manrope, sans-serif; text-align: left;
+  visibility: hidden; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s, visibility .15s; }
+.tip-body::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; } /* bridge to the text */
+.tip:hover .tip-body, .tip:focus-within .tip-body { visibility: visible; opacity: 1; transform: none; }
+.tip-body a { color: var(--safe); }
+footer.foot .tip-body { left: auto; right: 0; }

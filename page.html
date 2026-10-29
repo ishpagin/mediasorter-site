@@ -56,7 +56,7 @@
         </ul>
       </div>
       <p class="small"><b>Фото не покидают компьютер:</b> нейросети работают прямо на нём, без облака и аккаунта.
-        Бесплатно для личного использования. Windows, Linux и Mac на M1 и новее.{{if .Tag}} Версия {{.Tag}} от {{date .Date}}.{{end}}</p>
+        {{template "license" "Бесплатно для личного использования"}}. Windows, Linux и Mac на M1 и новее.{{if .Tag}} Версия {{.Tag}} от {{date .Date}}.{{end}}</p>
       {{end}}
     </div>
     <div class="sheet" role="img" aria-label="Контактный лист: лучший кадр в серии обведён карандашом, остальные зачёркнуты.">
@@ -186,7 +186,7 @@
   <div class="wrap">
     <div class="head">
       <h2>Скачать</h2>
-      <p>Бесплатно для личного использования. При первом запуске программа один раз скачает нейросети, около 2 ГБ. Дальше интернет не нужен.</p>
+      <p>{{template "license" "Бесплатно для личного использования"}}. При первом запуске программа один раз скачает нейросети, около 2 ГБ. Дальше интернет не нужен.</p>
     </div>
     {{with .Release}}
     <div class="platforms" data-island="platforms" data-files="{{json .Files}}">
@@ -253,7 +253,7 @@
           <code>~/Library/Caches/Mediasorter</code>, на Linux в <code>~/.cache/mediasorter</code>. Обновление программы её не трогает.</p></details>
       <details><summary>Почему бесплатно? Можно в работе?</summary>
         <p>Это домашний проект, для личного использования он бесплатный, а код открыт. Продавать программу или делать
-          на ней платный сервис нельзя, лицензия PolyForm Noncommercial. Для работы пиши автору.</p></details>
+          на ней платный сервис нельзя, {{template "license" "лицензия PolyForm Noncommercial"}}. Для работы пиши автору.</p></details>
       <details><summary>Кто этот робот?</summary>
         <p>Кадрик. Ездит за мышкой, его можно щёлкнуть, погладить и потаскать. Если мешает, щёлкни: он спрячется за
           кнопку "Скачать". При включённом в системе "уменьшить движение" он стоит на месте.</p></details>
@@ -270,7 +270,7 @@
       <a href="https://github.com/ishpagin/mediasorter/releases">Все версии</a>
       <a href="https://github.com/ishpagin/mediasorter/issues">Сообщить об ошибке</a>
     </nav>
-    <span>Лицензия PolyForm Noncommercial, {{.Year}}</span>
+    <span>{{template "license" "Лицензия PolyForm Noncommercial"}}, {{.Year}}</span>
   </div>
 </footer>
 
@@ -282,3 +282,9 @@
   <div class="frames">{{$marks := split .marks}}{{range $i, $s := split .shots}}{{$m := index $marks $i}}<div class="frame"><img src="/static/shots/{{$s}}.svg" alt="">{{if eq $m "ring"}}<svg class="marks ring"><use href="#ring"/></svg>{{else if eq $m "cross"}}<svg class="marks x"><use href="#cross"/></svg>{{end}}</div>{{end}}</div>
   <div class="edge b">{{range $i, $s := split .shots}}<span>{{add $.n $i}}A</span>{{end}}</div>
 </div>{{end}}
+{{define "license"}}<span class="tip" tabindex="0">{{.}}<span class="tip-body" role="tooltip">
+  <b>PolyForm Noncommercial 1.0.0.</b> Пользоваться, менять под себя и делиться с друзьями можно бесплатно,
+  пока ты на этом не зарабатываешь. Продавать программу или делать на ней платный сервис нельзя.
+  <a href="https://github.com/ishpagin/mediasorter/blob/main/LICENSE" rel="noopener">Полный текст</a> ·
+  <a href="https://polyformproject.org/licenses/noncommercial/1.0.0/" rel="noopener">о лицензии на polyformproject.org</a>
+</span></span>{{end}}
