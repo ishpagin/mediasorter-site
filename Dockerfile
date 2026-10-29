@@ -10,6 +10,7 @@ FROM golang:1.25-alpine AS server
 WORKDIR /src
 COPY go.mod ./
 COPY *.go page.html ./
+COPY art/ art/
 COPY --from=web /src/web/dist web/dist
 RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /site .
 

@@ -38,23 +38,17 @@ function pick(os: File['os']) {
               :aria-selected="f.os === cur" :aria-controls="`panel-${f.os}`" :tabindex="f.os === cur ? 0 : -1"
               @click="pick(f.os)" @keydown="key($event, i)">{{ f.label }}</button>
     </div>
-    <span v-if="auto" class="hint">Выбрали по вашему браузеру</span>
+    <span v-if="auto" class="hint">у тебя {{ file?.label }}, угадали по браузеру</span>
   </div>
   <div v-if="file" :id="`panel-${file.os}`" :key="file.os" class="platform" :class="{ moved }" role="tabpanel"
        :aria-labelledby="`tab-${file.os}`">
     <div class="get">
-      <a class="btn btn-big" :href="file.url">Скачать для {{ file.label }}{{ file.mb ? `, ${file.mb} МБ` : '' }}</a>
-      <dl class="spec"><div><dt>Система</dt><dd>{{ file.sys }}</dd></div></dl>
+      <h3>{{ file.label }}</h3>
+      <a class="btn primary big" :href="file.url">Скачать для {{ file.label }}{{ file.mb ? `, ${file.mb} МБ` : '' }}</a>
+      <p class="how">{{ file.how }}</p>
+      <dl class="spec"><div><dt>Система</dt><dd>{{ file.sys }}</dd></div><div><dt>Память</dt><dd>8 ГБ: {{ file.mem.charAt(0).toLowerCase() + file.mem.slice(1) }}. 16 ГБ хватит с запасом.</dd></div></dl>
     </div>
     <div class="need">
-      <div class="mem">
-        <p class="mem-head"><b>Память</b> <span class="key">первый разбор держит в ней нейросети, это 5-6 ГБ</span></p>
-        <div v-for="gb in [8, 16]" :key="gb" class="mem-row" :class="{ ok: gb === 16 }">
-          <b>{{ gb }} ГБ</b>
-          <span class="cells" aria-hidden="true"><i v-for="n in gb" :key="n"></i></span>
-          <span class="say">{{ gb === 8 ? file.mem : 'Хватит с запасом, разбор идёт в полную силу' }}</span>
-        </div>
-      </div>
       <dl class="spec">
         <div v-for="r in file.reqs" :key="r.what"><dt>{{ r.what }}</dt><dd>{{ r.min }}</dd><dd v-if="r.good" class="fast"><b>Быстрее:</b> {{ r.good }}</dd></div>
       </dl>

@@ -2,10 +2,11 @@
 import { createApp, type Component } from 'vue'
 import './style.css'
 import Download from './Download.vue'
-import Table from './Table.vue'
+import Theme from './Theme.vue'
+import Kadrik from './Kadrik.vue'
 import Platforms from './Platforms.vue'
 
-const islands: Record<string, Component> = { download: Download, table: Table, platforms: Platforms }
+const islands: Record<string, Component> = { download: Download, platforms: Platforms, theme: Theme, kadrik: Kadrik }
 
 for (const el of document.querySelectorAll<HTMLElement>('[data-island]')) {
   const c = islands[el.dataset.island ?? '']

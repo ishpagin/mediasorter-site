@@ -13,7 +13,7 @@ const about = (f: File) => f.note + (f.mb ? `, ${f.mb} МБ` : '')
 
 <template>
   <div v-if="main" class="dl-main">
-    <a class="btn btn-big" :href="main.url">Скачать для {{ main.label }}</a>
+    <a class="btn primary big" :href="main.url">Скачать для {{ main.label }}</a>
     <span>{{ about(main) }}</span>
     <p class="others">
       Для других систем:
@@ -23,7 +23,7 @@ const about = (f: File) => f.note + (f.mb ? `, ${f.mb} МБ` : '')
   <template v-else>
     <p v-if="os === 'mobile'" class="others">Mediasorter работает на компьютере. Скачай для своей системы:</p>
     <ul class="dl">
-      <li v-for="f in props.files" :key="f.os"><a class="btn" :href="f.url">Скачать для {{ f.label }}</a><span>{{ about(f) }}</span></li>
+      <li v-for="f in props.files" :key="f.os"><a class="btn primary" :href="f.url">Скачать для {{ f.label }}</a><span>{{ about(f) }}</span></li>
     </ul>
   </template>
 </template>
