@@ -15,3 +15,9 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-island]')) {
   for (const [k, v] of Object.entries(el.dataset)) if (k !== 'island' && v) props[k] = JSON.parse(v)
   createApp(c, props).mount(el)
 }
+
+// the sticky header gets a backdrop once the page is scrolled
+const top = document.querySelector('header.top')
+const stuck = () => top?.classList.toggle('stuck', scrollY > 8)
+addEventListener('scroll', stuck, { passive: true })
+stuck()

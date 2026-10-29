@@ -55,17 +55,21 @@ h1, h2, h3 { font-family: Unbounded, Manrope, sans-serif; font-weight: 600; line
 .small { font-size: 14px; color: var(--muted); }
 
 /* header */
-header.top { padding: 40px 0 0; position: relative; z-index: 30; }
+header.top { position: sticky; top: 0; z-index: 30; padding: 40px 0 0; border-bottom: 1px solid transparent;
+  transition: padding .2s, background-color .2s, border-color .2s; }
+/* once the page scrolls the header gets a backdrop and gets thinner */
+header.top.stuck { padding: 12px 0; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom-color: var(--rule); }
 header.top .wrap { display: flex; align-items: center; gap: 24px; }
 .logo { display: flex; align-items: center; gap: 10px; font: 600 18px/1 Unbounded, sans-serif; text-decoration: none; margin-right: auto; }
 .logo svg { flex: none; }
 nav.links { display: flex; gap: 24px; font-size: 15px; }
 nav.links a { text-decoration: none; color: var(--muted); }
 nav.links a:hover { color: var(--ink); }
-#hideout { position: relative; z-index: 3; } /* Кадрик hides behind it */
-/* the header sits above Кадрик but must not swallow clicks on him where it is empty */
-header.top, header.top .wrap { pointer-events: none; }
-header.top a, header.top .theme { pointer-events: auto; }
+/* Кадрик's den: he sits in #kadrik-den under the button and leans out past its edges */
+.hideout { position: relative; display: inline-flex; }
+#kadrik-den { position: absolute; inset: 0; z-index: 1; }
+#hideout { position: relative; z-index: 2; }
 @media (max-width: 760px) { nav.links { display: none; } header.top { padding-top: 20px; } header.top .wrap { gap: 12px; } }
 
 /* theme switch (Theme.vue) */
@@ -288,10 +292,10 @@ footer.foot nav { display: flex; gap: 20px; flex-wrap: wrap; margin-right: auto;
 .kadrik { position: absolute; left: 0; top: 0; width: 84px; z-index: 20; cursor: grab; touch-action: none;
   user-select: none; -webkit-user-select: none; will-change: transform; }
 .kadrik svg { width: 100%; height: auto; display: block; overflow: visible; }
-.kadrik.hiding { z-index: 2; cursor: pointer; transform-origin: 0 0; transition: transform .8s cubic-bezier(.3,.7,.2,1); }
+.kadrik.fleeing { transform-origin: 0 0; transition: transform .8s cubic-bezier(.3,.7,.2,1); }
+.kadrik.den { left: 50%; top: 50%; z-index: auto; cursor: pointer; transform-origin: center;
+  transition: transform .35s cubic-bezier(.3,1.5,.5,1); }
 .kadrik.dragging { cursor: grabbing; }
-.kadrik .peek { animation: peek 7s ease-in-out infinite; }
-@keyframes peek { 0%, 70%, 100% { transform: translateY(30px); } 78%, 92% { transform: translateY(0); } }
 .kadrik .bob { animation: bob .5s ease-in-out infinite alternate; }
 @keyframes bob { to { transform: translateY(-3px); } }
 .kadrik .wiggle { animation: wiggle .3s ease-in-out infinite alternate; transform-origin: 50% 90%; }
@@ -299,9 +303,10 @@ footer.foot nav { display: flex; gap: 20px; flex-wrap: wrap; margin-right: auto;
 .kadrik .flop { animation: flop .45s cubic-bezier(.3,1.6,.5,1) both; transform-origin: 50% 90%; }
 @keyframes flop { from { transform: rotate(-30deg) translateY(-10px); } }
 .kadrik .hop { animation: hop .35s ease-out 2 alternate; }
+.kadrik .cheer { animation: hop .3s ease-out infinite alternate; }
 @keyframes hop { to { transform: translateY(-14px); } }
 @media (prefers-reduced-motion: reduce) { .kadrik * { animation: none !important; } }
 
 /* grid columns may shrink below their content, or the page gets wider than a phone */
 .hero .wrap > *, .lanes > *, .vign > *, .log > *, .platform > *, .faq > *, .pace > *, .frame, .slot, .cp { min-width: 0; }
-@media (max-width: 480px) { #hideout { display: none; } } /* the hero has the big button right below */
+@media (max-width: 480px) { .hideout { display: none; } } /* the hero has the big button right below */

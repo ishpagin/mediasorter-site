@@ -1,30 +1,36 @@
 <script setup lang="ts">
 // Кадрик: follows the mouse around the page. A click knocks him over and he runs off to hide behind the
-// header's "Скачать"; a click there gets him petted. He can be dragged around, and he loves it.
+// header's "Скачать", peeking out from a different side now and then, and out and waving when the mouse is on
+// that button; a click there gets him petted.
+// He can be dragged around, and he loves it.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const art = import.meta.glob<string>('./kadrik/*.svg', { query: '?raw', import: 'default', eager: true })
 const pose = (name: string) => art[`./kadrik/${name}.svg`] ?? ''
 
 type Mode = 'follow' | 'sleep' | 'bonk' | 'fallen' | 'flee' | 'hide' | 'pet' | 'drag' | 'drop'
+type Side = 'in' | 'top' | 'right' | 'bottom' | 'left'
 
 const W = 84
 const H = Math.round((W * 150) / 132) // the pose files are 132 x 150
 const GAP = 60 // how close he rolls up to the cursor
-const SMALL = 0.6 // behind the header button he shrinks, so only his lamp and lens fit above it
-const LENS = 0.52 // lens centre, as a share of his height
+const DEN = 0.4 // behind the header button he shrinks to fit under it whole
+const OUT = 20 // px of him that shows when he peeks out
 const IDLE = 10_000 // asleep after this long without the mouse moving
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 const touch = matchMedia('(hover: none)').matches // no cursor to follow: he stays put and can be tapped or dragged
 
 const mode = ref<Mode>('follow')
+const side = ref<Side>('in')
 const x = ref(0)
 const y = ref(0)
 const left = ref(false) // facing left while driving left
 const near = ref(false) // over a download button: waves
 const moving = ref(false)
-const clip = ref(0) // px cut off his bottom while hiding, so nothing shows below the button
+const btn = ref({ w: 90, h: 38 }) // the hideout button's size, for how far to lean out
+const cheer = ref(false) // the mouse is on his button while he hides there
+const room = ref(40) // px above the button, the sticky header is thin once scrolled
 
 let mx = -1 // last pointer position in page coords, -1 until the mouse shows up
 let my = -1
@@ -33,15 +39,17 @@ let lastTick = performance.now()
 let lastBonk = 0
 let frame = 0
 let timers: number[] = []
+let lastSide: Side = 'in'
 let press: { px: number; py: number; ox: number; oy: number; dragged: boolean } | null = null
 
+const inDen = computed(() => mode.value === 'hide')
 const name = computed(() => {
   switch (mode.value) {
     case 'sleep': return 'sleep'
     case 'bonk': return 'bonk'
     case 'fallen': return 'fallen'
     case 'flee': return 'flee'
-    case 'hide': return 'peek'
+    case 'hide': return cheer.value ? 'wave' : 'peek'
     case 'pet': return 'pet'
     case 'drag': return 'drag'
     case 'drop': return 'wave'
@@ -49,15 +57,40 @@ const name = computed(() => {
   }
 })
 const anim = computed(() => ({
-  peek: mode.value === 'hide' && !still,
   bob: mode.value === 'follow' && moving.value,
   wiggle: mode.value === 'drag' || mode.value === 'pet',
   flop: mode.value === 'fallen',
   hop: mode.value === 'drop',
+  cheer: cheer.value,
 }))
+
+const style = computed(() => {
+  if (inDen.value) {
+    // centred under the button, then leaning out past one of its edges (upside down from below, sideways at the sides)
+    const kh = H * DEN
+    const { w, h } = btn.value
+    const out = (edge: number, vis: number) => edge / 2 - kh / 2 + vis // shift so `vis` px of him clear that edge
+    const v = Math.min(cheer.value ? OUT * 1.6 : OUT, room.value - 2)
+    const [dx, dy, r] = {
+      in: [0, 0, 0],
+      top: [0, -out(h, v), 0],
+      bottom: [0, out(h, cheer.value ? OUT * 1.6 : OUT), 180],
+      left: [-out(w, OUT), 0, -90],
+      right: [out(w, OUT), 0, 90],
+    }[side.value]
+    return { transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(${r}deg) scale(${DEN})` }
+  }
+  const s = mode.value === 'flee' ? ` scale(${DEN})` : ''
+  return { transform: `translate(${Math.round(x.value)}px, ${Math.round(y.value)}px)${s}` }
+})
 
 function later(ms: number, fn: () => void) {
   timers.push(window.setTimeout(fn, ms))
+}
+
+function clearTimers() {
+  timers.forEach(clearTimeout)
+  timers = []
 }
 
 function home() {
@@ -72,12 +105,8 @@ function home() {
   }
 }
 
-function hideout() {
-  const b = document.getElementById('hideout')?.getBoundingClientRect()
-  if (!b) return null
-  // at the top of the peek his lens sits just above the button; most of the time he is sunk behind it
-  const y = b.top + scrollY - H * SMALL * LENS
-  return { x: b.left + scrollX + b.width / 2 - (W * SMALL) / 2, y, clip: H - (b.bottom + scrollY - y) / SMALL }
+function button() {
+  return document.getElementById('hideout')?.getBoundingClientRect() ?? null
 }
 
 function tick(now: number) {
@@ -123,28 +152,13 @@ function onLeave(e: PointerEvent) {
   if (!e.relatedTarget && mode.value === 'follow') mode.value = 'sleep'
 }
 
-function onScroll() {
-  if (mode.value === 'hide') toHideout()
-}
-
-function clearTimers() {
-  timers.forEach(clearTimeout)
-  timers = []
-}
-
-function toHideout() {
-  const h = hideout()
-  if (!h) return
-  x.value = h.x
-  y.value = h.y
-  clip.value = h.clip
-}
-
 function down(e: PointerEvent) {
   ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
   lastMove = Date.now()
-  // he is held by the antenna
-  press = { px: e.pageX, py: e.pageY, ox: e.pageX - x.value, oy: e.pageY - y.value, dragged: false }
+  // he is held by the antenna; in the den his page position is unknown, so grab him by the top
+  press = inDen.value
+    ? { px: e.pageX, py: e.pageY, ox: W / 2, oy: 12, dragged: false }
+    : { px: e.pageX, py: e.pageY, ox: e.pageX - x.value, oy: e.pageY - y.value, dragged: false }
 }
 
 function up() {
@@ -170,20 +184,61 @@ function poked() {
   mode.value = 'bonk'
   later(450, () => (mode.value = 'fallen'))
   later(2400, () => {
+    const r = button()
+    if (!r) return pet() // no button on this screen width: nowhere to hide
+    // drive to the button's centre, shrinking on the way, then slip under it
     mode.value = 'flee'
     left.value = false
-    toHideout()
+    x.value = r.left + scrollX + r.width / 2 - (W * DEN) / 2
+    y.value = r.top + scrollY + r.height / 2 - (H * DEN) / 2
   })
-  later(3300, () => (mode.value = 'hide'))
+  later(3300, () => {
+    const r = button()
+    if (r) btn.value = { w: r.width, h: r.height }
+    side.value = still ? 'top' : 'in'
+    mode.value = 'hide'
+    if (!still) peekLater()
+  })
+}
+
+function peekLater() {
+  // hidden for 2-4 s, then out from a side he didn't use last time, then back in
+  later(2000 + Math.random() * 2000, () => {
+    if (mode.value !== 'hide') return
+    const sides: Side[] = ['top', 'right', 'bottom', 'left']
+    const choice = sides.filter((s) => s !== lastSide)
+    room.value = button()?.top ?? 40
+    if (!cheer.value) side.value = lastSide = choice[Math.floor(Math.random() * choice.length)] ?? 'top'
+    later(1400, () => {
+      if (mode.value !== 'hide') return
+      if (cheer.value) return peekLater()
+      side.value = 'in'
+      peekLater()
+    })
+  })
+}
+
+// the mouse on "Скачать" while he hides behind it: out from the top, waving and hopping
+function onButton(e: Event) {
+  if (mode.value !== 'hide') return
+  cheer.value = e.type === 'pointerenter'
+  room.value = button()?.top ?? 40
+  // no room above a scrolled, thin header: he hangs out below the button instead
+  side.value = cheer.value ? (room.value >= 30 ? 'top' : 'bottom') : still ? 'top' : 'in'
 }
 
 function pet() {
   clearTimers()
   if (mode.value === 'hide') {
-    // comes out from behind the button first
-    const b = document.getElementById('hideout')?.getBoundingClientRect()
-    if (b) y.value = b.bottom + scrollY + 12
+    // comes out from under the button onto the page
+    const r = button()
+    if (r) {
+      x.value = r.left + scrollX + r.width / 2 - W / 2
+      y.value = r.bottom + scrollY + 12
+    }
   }
+  side.value = 'in'
+  cheer.value = false
   mode.value = 'pet'
   later(2200, () => (mode.value = 'follow'))
 }
@@ -192,29 +247,28 @@ onMounted(() => {
   home()
   addEventListener('pointermove', onMove, { passive: true })
   document.documentElement.addEventListener('pointerleave', onLeave)
-  addEventListener('scroll', onScroll, { passive: true })
-  addEventListener('resize', onScroll, { passive: true })
+  const hb = document.getElementById('hideout')
+  hb?.addEventListener('pointerenter', onButton)
+  hb?.addEventListener('pointerleave', onButton)
   frame = requestAnimationFrame(tick)
 })
-const small = computed(() => mode.value === 'hide' || mode.value === 'flee')
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(frame)
   clearTimers()
   removeEventListener('pointermove', onMove)
   document.documentElement.removeEventListener('pointerleave', onLeave)
-  removeEventListener('scroll', onScroll)
-  removeEventListener('resize', onScroll)
+  const hb = document.getElementById('hideout')
+  hb?.removeEventListener('pointerenter', onButton)
+  hb?.removeEventListener('pointerleave', onButton)
 })
 </script>
 
 <template>
-  <div class="kadrik" :class="{ hiding: mode === 'hide' || mode === 'flee', dragging: mode === 'drag' }" aria-hidden="true"
-       :style="{
-         transform: `translate(${Math.round(x)}px, ${Math.round(y)}px)` + (small ? ` scale(${SMALL})` : ''),
-         clipPath: mode === 'hide' ? `inset(0 0 ${Math.max(0, Math.round(clip))}px 0)` : 'none',
-       }"
-       @pointerdown="down" @pointerup="up" @pointercancel="up">
-    <div :style="left ? 'transform: scaleX(-1)' : ''"><div :class="anim" v-html="pose(name)"></div></div>
-  </div>
+  <Teleport to="#kadrik-den" :disabled="!inDen">
+    <div class="kadrik" :class="{ den: inDen, fleeing: mode === 'flee', dragging: mode === 'drag' }" aria-hidden="true"
+         :style="style" @pointerdown="down" @pointerup="up" @pointercancel="up">
+      <div :style="left ? 'transform: scaleX(-1)' : ''"><div :class="anim" v-html="pose(name)"></div></div>
+    </div>
+  </Teleport>
 </template>
