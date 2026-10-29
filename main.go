@@ -37,10 +37,12 @@ type File struct {
 	Name  string `json:"-"`
 	URL   string `json:"url"`
 	MB    int    `json:"mb"`
+	Sys   string `json:"sys"` // which system versions it runs on
+	Mem   string `json:"mem"` // what happens with 8 GB of memory, it differs per system
 	Reqs  []Req  `json:"reqs"`
 }
 
-// Req: one row of the requirements, what it runs on and what makes it fast
+// Req: one part of the computer, what it runs on and what makes it fast (Good may be empty)
 type Req struct {
 	What string `json:"what"`
 	Min  string `json:"min"`
@@ -56,27 +58,27 @@ type Release struct {
 func files() []File {
 	// memory: the first scan holds the models and takes 5-7 GB itself (measured, see README of mediasorter)
 	out := []File{
-		{OS: "windows", Label: "Windows", Note: "10 и 11, x64", Name: "Mediasorter-windows-x64.zip", Reqs: []Req{
-			{"Система", "Windows 10 версии 1903 и новее или Windows 11, 64-битная", ""},
-			{"Процессор", "64-битный, 4 ядра", "8 ядер и больше"},
-			{"Память", "8 ГБ, но первый разбор пойдёт через файл подкачки и в разы медленнее", "16 ГБ"},
-			{"Видеокарта", "не нужна", "любая с DirectX 12: NVIDIA, AMD или Intel, подключится сама"},
-			{"Диск", "5 ГБ свободно", "SSD"},
-		}},
-		{OS: "mac", Label: "macOS", Note: "Apple Silicon, M1 и новее", Name: "Mediasorter-macos-arm64.zip", Reqs: []Req{
-			{"Система", "macOS 11 Big Sur и новее", ""},
-			{"Процессор", "Apple M1 и новее. На Mac с Intel не запустится", "M1 Pro и выше"},
-			{"Память", "8 ГБ, но во время первого разбора macOS уйдёт в своп и всё замедлится", "16 ГБ"},
-			{"Видеокарта", "встроенная, подключается сама", ""},
-			{"Диск", "5 ГБ свободно", ""},
-		}},
-		{OS: "linux", Label: "Linux", Note: "x64, нужен WebKitGTK 4.1", Name: "Mediasorter-linux-x64.tar.gz", Reqs: []Req{
-			{"Система", "x64 с glibc 2.34 и WebKitGTK 4.1: Ubuntu 22.04, Debian 12, Fedora 36 или новее", ""},
-			{"Процессор", "64-битный, 4 ядра", "8 ядер и больше"},
-			{"Память", "8 ГБ, если на время первого разбора закрыть браузер", "16 ГБ"},
-			{"Видеокарта", "не нужна", "NVIDIA с драйвером 525 и новее, программа один раз докачает CUDA (1.5 ГБ)"},
-			{"Диск", "5 ГБ свободно (8 ГБ с NVIDIA)", "SSD"},
-		}},
+		{OS: "windows", Label: "Windows", Note: "10 и 11, x64", Name: "Mediasorter-windows-x64.zip",
+			Sys: "Windows 10 версии 1903 и новее или Windows 11, 64-битная",
+			Mem: "Запустится, но первый разбор пойдёт через файл подкачки и в разы медленнее", Reqs: []Req{
+				{"Процессор", "64-битный, 4 ядра", "8 ядер и больше"},
+				{"Видеокарта", "Не нужна", "Любая с DirectX 12: NVIDIA, AMD или Intel, подключится сама"},
+				{"Диск", "5 ГБ свободно", "SSD"},
+			}},
+		{OS: "mac", Label: "macOS", Note: "Apple Silicon, M1 и новее", Name: "Mediasorter-macos-arm64.zip",
+			Sys: "macOS 11 Big Sur и новее",
+			Mem: "Запустится, но на первом разборе macOS уйдёт в своп и всё замедлится", Reqs: []Req{
+				{"Процессор", "Apple M1 и новее. На Mac с Intel не запустится", "M1 Pro и выше"},
+				{"Видеокарта", "Встроенная, подключается сама", ""},
+				{"Диск", "5 ГБ свободно", ""},
+			}},
+		{OS: "linux", Label: "Linux", Note: "x64, нужен WebKitGTK 4.1", Name: "Mediasorter-linux-x64.tar.gz",
+			Sys: "x64 с glibc 2.34 и WebKitGTK 4.1: Ubuntu 22.04, Debian 12, Fedora 36 или новее",
+			Mem: "Хватит, если на время первого разбора закрыть браузер", Reqs: []Req{
+				{"Процессор", "64-битный, 4 ядра", "8 ядер и больше"},
+				{"Видеокарта", "Не нужна", "NVIDIA с драйвером 525 и новее, программа один раз докачает CUDA (1.5 ГБ)"},
+				{"Диск", "5 ГБ свободно, 8 ГБ с NVIDIA", "SSD"},
+			}},
 	}
 	for i := range out {
 		out[i].URL = "https://github.com/" + repo + "/releases/latest/download/" + out[i].Name

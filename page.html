@@ -41,7 +41,7 @@
         {{end}}
       </ul>
     </div>
-    <p class="fine">Бесплатно и с открытым кодом.{{if .Tag}} Версия {{.Tag}} от {{date .Date}}.{{end}}
+    <p class="fine">Бесплатно для личного использования.{{if .Tag}} Версия {{.Tag}} от {{date .Date}}.{{end}}
       Первый запуск докачает нейросети, около 2 ГБ. <a href="#download">Что нужно от компьютера</a></p>
     {{end}}
   </div>
@@ -103,22 +103,34 @@
   <div class="platforms" data-island="platforms" data-files="{{json .Files}}">
     {{range .Files}}
     <div class="platform">
-      <h3>{{.Label}}</h3>
-      <a class="btn" href="{{.URL}}">Скачать для {{.Label}}{{if .MB}}, {{.MB}} МБ{{end}}</a>
-      <table class="reqs">
-        <thead><tr><th scope="col"></th><th scope="col">Запустится</th><th scope="col">Будет быстро</th></tr></thead>
-        <tbody>
-          {{range .Reqs}}<tr><th scope="row">{{.What}}</th><td>{{.Min}}</td><td>{{or .Good "то же"}}</td></tr>
+      <div class="get">
+        <h3>{{.Label}}</h3>
+        <a class="btn btn-big" href="{{.URL}}">Скачать для {{.Label}}{{if .MB}}, {{.MB}} МБ{{end}}</a>
+        <dl class="spec"><div><dt>Система</dt><dd>{{.Sys}}</dd></div></dl>
+      </div>
+      <div class="need">
+        <div class="mem">
+          <p class="mem-head"><b>Память</b> <span class="key">первый разбор держит в ней нейросети, это 5-6 ГБ</span></p>
+          <div class="mem-row"><b>8 ГБ</b><span class="cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="say">{{.Mem}}</span></div>
+          <div class="mem-row ok"><b>16 ГБ</b><span class="cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="say">Хватит с запасом, разбор идёт в полную силу</span></div>
+        </div>
+        <dl class="spec">
+          {{range .Reqs}}<div><dt>{{.What}}</dt><dd>{{.Min}}</dd>{{if .Good}}<dd class="fast"><b>Быстрее:</b> {{.Good}}</dd>{{end}}</div>
           {{end}}
-        </tbody>
-      </table>
+        </dl>
+      </div>
     </div>
     {{end}}
   </div>
   {{end}}
-  <p class="note">На время первого разбора программе нужно 5-6 ГБ свободной памяти: столько занимают нейросети.
-    20 тысяч файлов Mac с M3 Max разбирает за 2-2.5 часа, обычный 4-ядерный ноутбук примерно за ночь.
-    Потом программа берёт только новые файлы, а поиск и просмотр работают быстро на любом компьютере.</p>
+  <div class="pace">
+    <h3>Сколько ждать</h3>
+    <dl class="spec">
+      <div><dt>2-2,5 часа</dt><dd>20 тысяч файлов на Mac с M3 Max</dd></div>
+      <div><dt>Примерно ночь</dt><dd>Те же 20 тысяч на обычном ноутбуке с 4 ядрами</dd></div>
+      <div><dt>Потом быстро</dt><dd>Программа берёт только новые файлы, а поиск и просмотр летают на любом компьютере</dd></div>
+    </dl>
+  </div>
 </section>
 
 <section id="nas" class="wrap">
@@ -148,8 +160,8 @@
         <code>~/Library/Caches/Mediasorter</code>, на Linux в <code>~/.cache/mediasorter</code>. Если её не трогать,
         имена людей и подборки переживут обновление программы.</p></details>
     <details><summary>Можно использовать в работе?</summary>
-      <p>Код открыт, но веса нейросети для лиц (InsightFace buffalo_l) разрешены только для некоммерческого
-        использования. Для домашнего архива всё в порядке.</p></details>
+      <p>Только для личного и некоммерческого. Программа бесплатна для дома, а продавать её или делать на ней платный
+        сервис нельзя: лицензия PolyForm Noncommercial. Для работы пиши автору.</p></details>
   </div>
 </section>
 </main>
