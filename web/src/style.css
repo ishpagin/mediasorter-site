@@ -8,7 +8,7 @@
   --bg: #f7f3ec; --bg2: #ede6da; --ink: #1d1714; --muted: #6a5c52; --rule: #d5cabb;
   --safe: #c53a20; --base: #a65a1f; --sheet: #fffdf9; --film: #15100d; --hole: #fffdf9;
   --edge: #d9893f; --panel: #fffdf9; --pencil: #d23a1f; --blank: #e9e1d5; --focus: #c53a20;
-  --k-line: #1d1714; --k-rim: transparent;
+  --k-line: #1d1714; --k-rim: transparent; --btn: #c53a20;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -48,7 +48,7 @@ h1, h2, h3 { font-family: Unbounded, Manrope, sans-serif; font-weight: 600; line
   text-decoration: none; border-radius: 2px; cursor: pointer; transition: transform .12s, filter .15s, border-color .15s; }
 .btn:hover { border-color: var(--safe); }
 .btn:active { transform: scale(.97); }
-.btn.primary { background: var(--safe); border-color: var(--safe); color: #fff4ec; font-weight: 700; }
+.btn.primary { background: var(--btn); border-color: var(--btn); color: #fff4ec; font-weight: 700; }
 .btn.primary:hover { filter: brightness(1.08); }
 .btn.small { min-height: 38px; padding: 0 16px; font-size: 14px; }
 .btn.big { min-height: 56px; padding: 0 28px; font-size: 16px; }
@@ -191,7 +191,7 @@ section.block { padding: 112px 0; border-top: 1px solid var(--rule); }
 .prow .who { display: grid; line-height: 1.2; flex: 1; min-width: 0; }
 .prow .who b { font-size: 13px; }
 .prow .who .mono { font-size: 10px; color: var(--muted); }
-.prow .zip { background: var(--safe); color: #fff4ec; font-weight: 700; font-size: 10px; padding: 3px 8px; border-radius: 2px; }
+.prow .zip { background: var(--btn); color: #fff4ec; font-weight: 700; font-size: 10px; padding: 3px 8px; border-radius: 2px; }
 .prow .ok { font-size: 11px; font-weight: 600; color: var(--base); width: 68px; }
 .sb .sum { margin: 6px 0 8px; font-size: 11px; font-weight: 600; color: var(--muted); }
 .sc { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
@@ -238,10 +238,10 @@ section.block { padding: 112px 0; border-top: 1px solid var(--rule); }
 .f4 .stack { margin: 12px 0 0 6px; box-shadow: 5px -5px 0 -1px var(--film), 5px -5px 0 0 #5c4b3f, 10px -10px 0 -1px var(--film), 10px -10px 0 0 #3a2e27; }
 .f6 .stack { width: 112px; height: 76px; }
 .f4 .stack img, .f6 .stack img { width: 100%; height: 100%; }
-.f4 .badge { position: static; font-size: 13px; padding: 3px 10px; margin-left: 24px; background: #2b221c; }
+.f4 .badge { position: static; font-size: 13px; padding: 3px 10px; margin-left: 24px; background: #000; }
 .f5 img { width: 64px; height: 48px; margin-right: -30px; box-shadow: 0 0 0 1.5px #0b0807; }
 .f5 img:nth-child(2) { transform: translateY(6px); } .f5 img:nth-child(3) { transform: translateY(12px); margin-right: 0; }
-.f5 .zip { margin-left: auto; background: var(--safe); color: #fff4ec; font-weight: 700; font-size: 14px; padding: 8px 14px; border-radius: 2px; }
+.f5 .zip { margin-left: auto; background: var(--btn); color: #fff4ec; font-weight: 700; font-size: 14px; padding: 8px 14px; border-radius: 2px; }
 .f6 > .mono { color: var(--edge); font-size: 13px; line-height: 1.3; }
 
 /* download (Platforms.vue) */
@@ -288,7 +288,7 @@ footer.foot nav { display: flex; gap: 20px; flex-wrap: wrap; margin-right: auto;
 .kadrik { position: absolute; left: 0; top: 0; width: 84px; z-index: 20; cursor: grab; touch-action: none;
   user-select: none; -webkit-user-select: none; will-change: transform; }
 .kadrik svg { width: 100%; height: auto; display: block; overflow: visible; }
-.kadrik.hiding { z-index: 2; cursor: pointer; transition: transform .8s cubic-bezier(.3,.7,.2,1); }
+.kadrik.hiding { z-index: 2; cursor: pointer; transform-origin: 0 0; transition: transform .8s cubic-bezier(.3,.7,.2,1); }
 .kadrik.dragging { cursor: grabbing; }
 .kadrik .peek { animation: peek 7s ease-in-out infinite; }
 @keyframes peek { 0%, 70%, 100% { transform: translateY(30px); } 78%, 92% { transform: translateY(0); } }

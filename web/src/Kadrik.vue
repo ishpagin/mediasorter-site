@@ -11,6 +11,8 @@ type Mode = 'follow' | 'sleep' | 'bonk' | 'fallen' | 'flee' | 'hide' | 'pet' | '
 const W = 84
 const H = Math.round((W * 150) / 132) // the pose files are 132 x 150
 const GAP = 60 // how close he rolls up to the cursor
+const SMALL = 0.6 // behind the header button he shrinks, so only his lamp and lens fit above it
+const LENS = 0.52 // lens centre, as a share of his height
 const IDLE = 10_000 // asleep after this long without the mouse moving
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -22,10 +24,12 @@ const y = ref(0)
 const left = ref(false) // facing left while driving left
 const near = ref(false) // over a download button: waves
 const moving = ref(false)
+const clip = ref(0) // px cut off his bottom while hiding, so nothing shows below the button
 
 let mx = -1 // last pointer position in page coords, -1 until the mouse shows up
 let my = -1
 let lastMove = Date.now()
+let lastTick = performance.now()
 let lastBonk = 0
 let frame = 0
 let timers: number[] = []
@@ -71,12 +75,15 @@ function home() {
 function hideout() {
   const b = document.getElementById('hideout')?.getBoundingClientRect()
   if (!b) return null
-  // lens just above the button's top edge; the peek animation sinks him behind it now and then
-  return { x: b.left + scrollX + b.width / 2 - W / 2, y: b.top + scrollY - H * 0.52 }
+  // at the top of the peek his lens sits just above the button; most of the time he is sunk behind it
+  const y = b.top + scrollY - H * SMALL * LENS
+  return { x: b.left + scrollX + b.width / 2 - (W * SMALL) / 2, y, clip: H - (b.bottom + scrollY - y) / SMALL }
 }
 
-function tick() {
+function tick(now: number) {
   frame = requestAnimationFrame(tick)
+  const dt = Math.min(now - lastTick, 100) / (1000 / 60) // in 60 fps frames, so a 120 Hz screen isn't twice as fast
+  lastTick = now
   if (mode.value === 'follow' && !still && !touch && mx >= 0) {
     const cx = x.value + W / 2
     const cy = y.value + H / 2
@@ -85,7 +92,7 @@ function tick() {
     const d = Math.hypot(dx, dy)
     moving.value = d > GAP + 4
     if (moving.value) {
-      const k = 0.07 // about 0.3 s of lag at 60 fps
+      const k = 1 - Math.pow(1 - 0.07, dt) // about 0.3 s of lag
       x.value += (dx - (dx / d) * GAP) * k
       y.value += (dy - (dy / d) * GAP) * k
       if (Math.abs(dx) > 8) left.value = dx < 0
@@ -106,8 +113,9 @@ function onMove(e: PointerEvent) {
     mode.value = 'drag'
   }
   if (press && mode.value === 'drag') {
-    x.value = e.pageX - press.ox
-    y.value = e.pageY - press.oy
+    // kept inside the page, or he'd make it scroll sideways
+    x.value = Math.min(Math.max(e.pageX - press.ox, 0), document.documentElement.clientWidth - W)
+    y.value = Math.max(e.pageY - press.oy, 0)
   }
 }
 
@@ -129,10 +137,12 @@ function toHideout() {
   if (!h) return
   x.value = h.x
   y.value = h.y
+  clip.value = h.clip
 }
 
 function down(e: PointerEvent) {
   ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+  lastMove = Date.now()
   // he is held by the antenna
   press = { px: e.pageX, py: e.pageY, ox: e.pageX - x.value, oy: e.pageY - y.value, dragged: false }
 }
@@ -141,6 +151,7 @@ function up() {
   const p = press
   press = null
   if (!p) return
+  lastMove = Date.now()
   if (p.dragged) {
     mode.value = 'drop'
     later(800, () => (mode.value = 'follow'))
@@ -185,6 +196,7 @@ onMounted(() => {
   addEventListener('resize', onScroll, { passive: true })
   frame = requestAnimationFrame(tick)
 })
+const small = computed(() => mode.value === 'hide' || mode.value === 'flee')
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(frame)
@@ -198,7 +210,10 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="kadrik" :class="{ hiding: mode === 'hide' || mode === 'flee', dragging: mode === 'drag' }" aria-hidden="true"
-       :style="{ transform: `translate(${Math.round(x)}px, ${Math.round(y)}px)` }"
+       :style="{
+         transform: `translate(${Math.round(x)}px, ${Math.round(y)}px)` + (small ? ` scale(${SMALL})` : ''),
+         clipPath: mode === 'hide' ? `inset(0 0 ${Math.max(0, Math.round(clip))}px 0)` : 'none',
+       }"
        @pointerdown="down" @pointerup="up" @pointercancel="up">
     <div :style="left ? 'transform: scaleX(-1)' : ''"><div :class="anim" v-html="pose(name)"></div></div>
   </div>

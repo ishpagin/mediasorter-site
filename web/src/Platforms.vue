@@ -38,7 +38,7 @@ function pick(os: File['os']) {
               :aria-selected="f.os === cur" :aria-controls="`panel-${f.os}`" :tabindex="f.os === cur ? 0 : -1"
               @click="pick(f.os)" @keydown="key($event, i)">{{ f.label }}</button>
     </div>
-    <span v-if="auto" class="hint">у тебя {{ file?.label }}, угадали по браузеру</span>
+    <span v-if="auto" class="hint">у тебя {{ files.find((f) => f.os === seen)?.label }}, угадали по браузеру</span>
   </div>
   <div v-if="file" :id="`panel-${file.os}`" :key="file.os" class="platform" :class="{ moved }" role="tabpanel"
        :aria-labelledby="`tab-${file.os}`">
