@@ -195,7 +195,7 @@
         <div class="get">
           <h3>{{.Label}}</h3>
           <a class="btn primary big" href="{{.URL}}">Скачать для {{.Label}}{{if .MB}}, {{.MB}} МБ{{end}}</a>
-          <p class="how">{{.How}}{{if .Help}} <a href="{{.Help}}" rel="noopener">{{helpLabel .OS}}</a>{{end}}</p>
+          <p class="how">{{.How}}{{if .Why}} <span class="tip" tabindex="0">Почему так?<span class="tip-body" role="tooltip">{{.Why}} <a href="{{.Help}}" rel="noopener">{{helpLabel .OS}}</a></span></span>{{end}}</p>
           <dl class="spec"><div><dt>Система</dt><dd>{{.Sys}}</dd></div></dl>
         </div>
         <div class="need">

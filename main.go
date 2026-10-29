@@ -67,6 +67,7 @@ type File struct {
 	Sys   string `json:"sys"`  // which system versions it runs on
 	Mem   string `json:"mem"`  // what happens with 8 GB of memory, it differs per system
 	How   string `json:"how"`  // first launch, including how to get past the unsigned-app warning
+	Why   string `json:"why"`  // why the system warns, shown on hover next to How
 	Help  string `json:"help"` // the OS vendor's own page about that warning, so it doesn't look like we push a virus
 	Reqs  []Req  `json:"reqs"`
 }
@@ -90,7 +91,8 @@ func files() []File {
 		{OS: "windows", Label: "Windows", Note: "10 и 11, x64", Name: "Mediasorter-windows-x64.zip",
 			Sys:  "Windows 10 версии 1903 и новее или Windows 11, 64-битная",
 			Mem:  "Запустится, но первый разбор пойдёт через файл подкачки и в разы медленнее",
-			How:  "Распакуй и запусти Mediasorter.exe. Если Windows скажет \"защитила компьютер\", нажми Подробнее, потом Выполнить в любом случае. Она пугает, потому что у программы нет платной подписи.",
+			How:  "Распакуй и запусти Mediasorter.exe. Если Windows скажет \"защитила компьютер\", нажми Подробнее, потом Выполнить в любом случае. Это нормально для программы без платной подписи.",
+			Why:  "SmartScreen предупреждает о любой программе, которую ещё мало кто скачивал или у которой нет платной подписи. Это не значит, что внутри вирус: так Windows встречает почти все домашние и открытые программы.",
 			Help: "https://learn.microsoft.com/ru-ru/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/",
 			Reqs: []Req{
 				{"Процессор", "64-битный, 4 ядра", "8 ядер и больше"},
@@ -101,6 +103,7 @@ func files() []File {
 			Sys:  "macOS 11 Big Sur и новее",
 			Mem:  "Запустится, но на первом разборе macOS уйдёт в своп и всё замедлится",
 			How:  "Перетащи в Программы. В первый раз macOS не даст открыть: зайди в Системные настройки, Конфиденциальность и безопасность и нажми Всё равно открыть.",
+			Why:  "Apple пускает без вопросов только программы, за которые разработчик платит $99 в год за подпись и проверку. У Mediasorter такой подписи нет, поэтому macOS один раз спрашивает, доверяешь ли ты ей.",
 			Help: "https://support.apple.com/ru-ru/102445",
 			Reqs: []Req{
 				{"Процессор", "Apple M1 и новее. На Mac с Intel не запустится", "M1 Pro и выше"},
@@ -263,7 +266,7 @@ func env(name, def string) string {
 // helpLabel: the link text for File.Help, naming whose page it is
 func helpLabel(os string) string {
 	if os == "mac" {
-		return "Почему так и что это значит, объясняет Apple."
+		return "Как это устроено, объясняет Apple"
 	}
-	return "Что это за предупреждение, объясняет Microsoft."
+	return "Что это за фильтр, объясняет Microsoft"
 }

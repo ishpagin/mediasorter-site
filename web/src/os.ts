@@ -2,7 +2,7 @@
 export type OS = 'windows' | 'mac' | 'linux'
 
 export type Req = { what: string; min: string; good: string }
-export type File = { os: OS; label: string; note: string; sys: string; mem: string; how: string; help: string; url: string; mb: number; reqs: Req[] }
+export type File = { os: OS; label: string; note: string; sys: string; mem: string; how: string; why: string; help: string; url: string; mb: number; reqs: Req[] }
 
 export function detect(): OS | 'mobile' | null {
   const nav = navigator as Navigator & { userAgentData?: { platform: string } }

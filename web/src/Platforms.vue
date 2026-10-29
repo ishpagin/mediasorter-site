@@ -45,7 +45,7 @@ function pick(os: File['os']) {
     <div class="get">
       <h3>{{ file.label }}</h3>
       <a class="btn primary big" :href="file.url">Скачать для {{ file.label }}{{ file.mb ? `, ${file.mb} МБ` : '' }}</a>
-      <p class="how">{{ file.how }} <a v-if="file.help" :href="file.help" rel="noopener">{{ file.os === 'mac' ? 'Почему так и что это значит, объясняет Apple.' : 'Что это за предупреждение, объясняет Microsoft.' }}</a></p>
+      <p class="how">{{ file.how }} <span v-if="file.why" class="tip" tabindex="0">Почему так?<span class="tip-body" role="tooltip">{{ file.why }} <a :href="file.help" rel="noopener">{{ file.os === 'mac' ? 'Как это устроено, объясняет Apple' : 'Что это за фильтр, объясняет Microsoft' }}</a></span></span></p>
       <dl class="spec"><div><dt>Система</dt><dd>{{ file.sys }}</dd></div><div><dt>Память</dt><dd>8 ГБ: {{ file.mem.charAt(0).toLowerCase() + file.mem.slice(1) }}. 16 ГБ хватит с запасом.</dd></div></dl>
     </div>
     <div class="need">
