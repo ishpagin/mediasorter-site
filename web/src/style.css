@@ -310,3 +310,4 @@ footer.foot nav { display: flex; gap: 20px; flex-wrap: wrap; margin-right: auto;
 /* grid columns may shrink below their content, or the page gets wider than a phone */
 .hero .wrap > *, .lanes > *, .vign > *, .log > *, .platform > *, .faq > *, .pace > *, .frame, .slot, .cp { min-width: 0; }
 @media (max-width: 480px) { .hideout { display: none; } } /* the hero has the big button right below */
+.hero .small b { color: var(--ink); font-weight: 700; }
