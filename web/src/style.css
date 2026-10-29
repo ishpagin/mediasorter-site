@@ -293,23 +293,46 @@ footer.foot nav { display: flex; gap: 20px; flex-wrap: wrap; margin-right: auto;
 .kadrik { position: absolute; left: 0; top: 0; width: 84px; z-index: 20; cursor: grab; touch-action: none;
   user-select: none; -webkit-user-select: none; will-change: transform; }
 .kadrik svg { width: 100%; height: auto; display: block; overflow: visible; }
-.kadrik.fleeing { transform-origin: 0 0; transition: transform .8s cubic-bezier(.3,.7,.2,1); }
-.kadrik.den { left: 50%; top: 50%; z-index: auto; cursor: pointer; transform-origin: center;
-  transition: transform .35s cubic-bezier(.3,1.5,.5,1); }
+/* every turn and squash pivots on his wheels, so he stays planted */
+.kadrik .turn, .kadrik .body, .kadrik .body > div { transform-origin: 50% 100%; }
+.kadrik .turn { transition: transform .22s cubic-bezier(.65,0,.35,1); } /* turning round flips through edge-on */
+.kadrik.den { left: 50%; top: 50%; z-index: auto; cursor: pointer; transform-origin: 50% 100%; }
 .kadrik.dragging { cursor: grabbing; }
-.kadrik .bob { animation: bob .5s ease-in-out infinite alternate; }
-@keyframes bob { to { transform: translateY(-3px); } }
-.kadrik .wiggle { animation: wiggle .3s ease-in-out infinite alternate; transform-origin: 50% 90%; }
-@keyframes wiggle { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
-.kadrik .flop { animation: flop .45s cubic-bezier(.3,1.6,.5,1) both; transform-origin: 50% 90%; }
-@keyframes flop { from { transform: rotate(-30deg) translateY(-10px); } }
-.kadrik .hop { animation: hop .35s ease-out 2 alternate; }
-.kadrik .cheer { animation: hop .3s ease-out infinite alternate; }
+.kadrik .bob { animation: bob .26s ease-in-out infinite alternate; }
+@keyframes bob { to { transform: translateY(-2px) scale(.98, 1.02); } }
+.kadrik .breathe { animation: breathe 2.4s ease-in-out infinite alternate; }
+@keyframes breathe { to { transform: scale(1.025, .975); } }
+.kadrik .wiggle { animation: wiggle .32s ease-in-out infinite alternate; }
+@keyframes wiggle { from { transform: rotate(-4deg) scale(1.02, .98); } to { transform: rotate(4deg) scale(1.02, .98); } }
+/* the knock: squashed flat, then springs back up */
+.kadrik .bonk { animation: bonk .42s cubic-bezier(.23,1,.32,1) both; }
+@keyframes bonk { 0% { transform: scale(1.16, .8); } 40% { transform: scale(.93, 1.08); } 70% { transform: scale(1.03, .97); } }
+/* tips over from upright, hits the floor and rocks to a stop */
+.kadrik .flop { animation: flop .7s both; transform-origin: 70% 92%; }
+@keyframes flop {
+  0% { transform: rotate(-80deg); animation-timing-function: cubic-bezier(.55,0,1,.45); }
+  45% { transform: rotate(0); animation-timing-function: cubic-bezier(.33,1,.68,1); }
+  62% { transform: rotate(-9deg) translateY(-2px); animation-timing-function: cubic-bezier(.32,0,.67,0); }
+  78% { transform: rotate(0); animation-timing-function: cubic-bezier(.33,1,.68,1); }
+  89% { transform: rotate(-2.5deg); animation-timing-function: cubic-bezier(.32,0,.67,0); }
+  100% { transform: rotate(0); }
+}
+/* back on his wheels from lying on his side, before he drives off */
+.kadrik .rise { animation: rise .32s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes rise { from { transform: rotate(70deg) scale(1.05, .95); } }
+/* crouch, jump, land with a squash */
+.kadrik .hop { animation: hop .42s 2; }
+.kadrik .cheer { animation: hop .5s infinite; }
+@keyframes hop {
+  0% { transform: scale(1.08, .92); animation-timing-function: cubic-bezier(.33,1,.68,1); }
+  45% { transform: translateY(-16px) scale(.96, 1.05); animation-timing-function: cubic-bezier(.32,0,.67,0); }
+  80% { transform: scale(1.1, .9); animation-timing-function: cubic-bezier(.23,1,.32,1); }
+  100% { transform: none; }
+}
 .kadrik .shiver { animation: shiver .12s linear infinite alternate; }
 @keyframes shiver { from { transform: translateX(-1.5px) rotate(-1deg); } to { transform: translateX(1.5px) rotate(1deg); } }
 header.top.kadrik-out { overflow: visible; }
-@keyframes hop { to { transform: translateY(-14px); } }
-@media (prefers-reduced-motion: reduce) { .kadrik * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .kadrik, .kadrik * { animation: none !important; transition: none !important; } }
 
 /* grid columns may shrink below their content, or the page gets wider than a phone */
 .hero .wrap > *, .lanes > *, .vign > *, .log > *, .platform > *, .faq > *, .pace > *, .frame, .slot, .cp { min-width: 0; }
@@ -322,8 +345,10 @@ header.top.kadrik-out { overflow: visible; }
 .tip-body { position: absolute; left: 0; bottom: 100%; z-index: 40; width: min(340px, 80vw); margin-bottom: 8px;
   padding: 12px 14px; background: var(--sheet); color: var(--ink); border: 1px solid var(--rule);
   box-shadow: 0 12px 30px -16px rgba(0,0,0,.6); font: 400 14px/1.5 Manrope, sans-serif; text-align: left;
-  visibility: hidden; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s, visibility .15s; }
+  display: none; } /* hidden boxes still widen the page on phones, so not just visibility */
 .tip-body::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; } /* bridge to the text */
-.tip:hover .tip-body, .tip:focus-within .tip-body { visibility: visible; opacity: 1; transform: none; }
+.tip:hover .tip-body, .tip:focus-within .tip-body { display: block; animation: tip-in .15s ease-out; }
+@keyframes tip-in { from { opacity: 0; transform: translateY(4px); } }
+@media (max-width: 600px) { .tip-body { position: fixed; left: 16px; right: 16px; bottom: 16px; width: auto; margin: 0; } }
 .tip-body a { color: var(--safe); }
 footer.foot .tip-body { left: auto; right: 0; }
