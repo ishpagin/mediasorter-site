@@ -21,7 +21,7 @@ const about = (f: File) => f.note + (f.mb ? `, ${f.mb} МБ` : '')
     </p>
   </div>
   <template v-else>
-    <p v-if="os === 'mobile'" class="others">Mediasorter работает на компьютере. Скачай для своей системы:</p>
+    <p v-if="os === 'mobile'" class="others">Mediasorter работает на компьютере, не на телефоне. Скачай для своей системы:</p>
     <ul class="dl">
       <li v-for="f in props.files" :key="f.os"><a class="btn primary" :href="f.url">Скачать для {{ f.label }}</a><span>{{ about(f) }}</span></li>
     </ul>
