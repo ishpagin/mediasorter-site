@@ -26,6 +26,12 @@ const repo = "ishpagin/mediasorter"
 //go:embed page.html
 var pageSrc string
 
+// revision: the commit this build came from, written by the deploy workflow ("dev" locally); sent as
+// X-Revision so the workflow can tell when Amvera has switched to it
+//
+//go:embed REVISION
+var revision string
+
 //go:embed all:web/dist
 var dist embed.FS
 
@@ -231,6 +237,7 @@ func main() {
 func headers(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Revision", strings.TrimSpace(revision))
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		h.ServeHTTP(w, r)
 	})

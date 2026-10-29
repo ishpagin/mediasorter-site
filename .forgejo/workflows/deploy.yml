@@ -1,0 +1,45 @@
+# MR (pull_request): build the islands and the server, a green check is needed to merge.
+# Push to master (= a merged MR): the same, then push that commit to Amvera's git, it builds the Dockerfile.
+# Rollback: Actions, "Run workflow", put any older commit or tag in "ref": it is checked and deployed the same way.
+# Done means the live site answers with X-Revision equal to the deployed commit; until then the old one keeps serving.
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Коммит или тег, который выкатить (для отката)"
+        required: true
+
+jobs:
+  deploy:
+    runs-on: pillow # раннер на хосте pillow (systemd forgejo-runner, пользователь deploy)
+    steps:
+      - name: check
+        run: |
+          ref="${{ inputs.ref || github.event.pull_request.head.sha || github.sha }}"
+          rm -rf src && git init -q src && cd src
+          git fetch -q "http://x:${{ github.token }}@127.0.0.1:3001/${{ github.repository }}.git" "$ref"
+          git checkout -q FETCH_HEAD
+          (cd web && bun install --silent && bun run build)
+          /usr/local/go/bin/go vet ./... && /usr/local/go/bin/go build -o /dev/null .
+      - name: deploy
+        if: github.event_name != 'pull_request'
+        env:
+          AMVERA_USER: ${{ secrets.AMVERA_USER }}
+          AMVERA_PASSWORD: ${{ secrets.AMVERA_PASSWORD }}
+        run: |
+          cd src
+          sha=$(git rev-parse HEAD)
+          # the commit Amvera gets carries its own sha in REVISION, the site echoes it back
+          echo "$sha" > REVISION
+          git -c user.name=deploy -c user.email=deploy@pillow commit -qam "deploy $sha"
+          git push -q --force "https://${AMVERA_USER}:${AMVERA_PASSWORD}@git.waw0.amvera.ru/ishpartko/mediasorter-site" HEAD:master
+          for i in $(seq 60); do
+            live=$(curl -fsSI -m 10 https://mediasorter.shpagin.dev/ | tr -d '\r' | sed -n 's/^x-revision: //Ip')
+            [ "$live" = "$sha" ] && { echo "live: $sha"; exit 0; }
+            sleep 10
+          done
+          echo "Amvera не выкатила $sha за 10 минут, на сайте всё ещё ${live:-?}" >&2
+          exit 1
