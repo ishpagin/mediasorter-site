@@ -1,0 +1,134 @@
+{
+  "files": {
+    "windows": {
+      "label": "Windows",
+      "note": "10 and 11, x64",
+      "sys": "Windows 10 version 1903 or newer, or Windows 11, 64-bit",
+      "mem": "Will run, but the first scan goes through the page file and gets several times slower",
+      "how": "Unzip and run Mediasorter.exe. If Windows says \"Windows protected your PC\", click More info, then Run anyway. That's normal for an app without a paid signature.",
+      "why": "SmartScreen warns about any app that few people have downloaded yet or that has no paid signature. It doesn't mean there's a virus inside: Windows greets almost every home-made and open-source app this way.",
+      "help": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/",
+      "reqs": [
+        {
+          "what": "Processor",
+          "min": "64-bit, 4 cores",
+          "good": "8 cores or more"
+        },
+        {
+          "what": "Graphics",
+          "min": "Not needed",
+          "good": "Any with DirectX 12: NVIDIA, AMD or Intel, picked up automatically"
+        },
+        {
+          "what": "Disk",
+          "min": "5 GB free",
+          "good": "SSD"
+        }
+      ]
+    },
+    "mac": {
+      "label": "macOS",
+      "note": "Apple Silicon, M1 or newer",
+      "sys": "macOS 11 Big Sur or newer",
+      "mem": "Will run, but during the first scan macOS starts swapping and everything slows down",
+      "how": "Drag it to Applications. The first time, macOS won't let it open: go to System Settings, Privacy & Security, and click Open Anyway.",
+      "why": "Apple lets apps through without questions only when the developer pays $99 a year for signing and review. Mediasorter has no such signature, so macOS asks once whether you trust it.",
+      "help": "https://support.apple.com/en-us/102445",
+      "reqs": [
+        {
+          "what": "Processor",
+          "min": "Apple M1 or newer. Won't run on Intel Macs",
+          "good": "M1 Pro or better"
+        },
+        {
+          "what": "Graphics",
+          "min": "Built-in, picked up automatically",
+          "good": ""
+        },
+        {
+          "what": "Disk",
+          "min": "5 GB free",
+          "good": ""
+        }
+      ]
+    },
+    "linux": {
+      "label": "Linux",
+      "note": "x64, needs WebKitGTK 4.1",
+      "sys": "x64 with glibc 2.34 and WebKitGTK 4.1: Ubuntu 22.04, Debian 12, Fedora 36 or newer",
+      "mem": "Enough, if you close the browser during the first scan",
+      "how": "Unpack and run ./mediasorter. To add it to the app menu, run ./install.sh.",
+      "why": "",
+      "help": "",
+      "reqs": [
+        {
+          "what": "Processor",
+          "min": "64-bit, 4 cores",
+          "good": "8 cores or more"
+        },
+        {
+          "what": "Graphics",
+          "min": "Not needed",
+          "good": "NVIDIA with driver 525 or newer, the app downloads CUDA once (1.5 GB)"
+        },
+        {
+          "what": "Disk",
+          "min": "5 GB free, 8 GB with NVIDIA",
+          "good": "SSD"
+        }
+      ]
+    }
+  },
+  "helpLabel": {
+    "mac": "Apple explains how it works",
+    "windows": "Microsoft explains what this filter is"
+  },
+  "comics": {
+    "captions": {
+      "Друг просит фото": "A friend asks for photos",
+      "Мама тоже": "So does Mom",
+      "Ищет папку за папкой": "Folder after folder",
+      "Папок всё больше": "More and more folders",
+      "20 000. Сдался": "20,000. Gives up",
+      "Прячется от телефона": "Hiding from the phone",
+      "Ничего не отправлено": "Nothing sent",
+      "Через год: 31 000 фото": "A year later: 31,000 photos",
+      "Мама больше не просит": "Mom stops asking",
+      "Прогулка": "A walk",
+      "Друзья за столом": "Friends at dinner",
+      "Дача": "At the cabin",
+      "День рождения": "Birthday",
+      "Поездка": "A trip",
+      "Те же просьбы": "Same requests",
+      "Клик 1: Подборка: Мама": "Click 1: Collection: Mom",
+      "Клик 2: ZIP, отправить": "Click 2: ZIP, send",
+      "Готово. Дальше жить": "Done. Back to living"
+    },
+    "svg": {
+      "Друг": "Friend",
+      "Скинь фотки": "Send me the",
+      "с поездки?": "trip photos?",
+      "Мама": "Mom",
+      "Пришли фото": "Send the photos",
+      "с праздника,": "from the party,",
+      "с праздника": "from the party",
+      "бабушке показать": "for Grandma",
+      "Мама: 3 звонка": "Mom: 3 calls",
+      "Друг: ну что?": "Friend: well?",
+      "Бабушка: ?": "Grandma: ?",
+      "Мама: ну где": "Mom: so where",
+      "фото-то?": "are they?",
+      "Ладно, не надо": "Never mind now,",
+      "уже, бабушка": "Grandma has",
+      "уехала": "gone home",
+      "Люди": "People",
+      "Поиск": "Search",
+      "Подборка:": "Collection:",
+      "Подборка: Мама, 48 фото": "Collection: Mom, 48 photos",
+      "ZIP и отправить": "ZIP and send",
+      "Спасибо!": "Thank you!",
+      "Бабушка рада": "Grandma's happy",
+      "Готово": "Done"
+    }
+  }
+}

@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mediasorter: offline photo organizer with face recognition</title>
+<meta name="description" content="Free photo organizer for Windows, macOS and Linux. Finds faces, sorts by scene, searches by description, cleans up duplicates. Photos stay on your computer.">
+<meta property="og:title" content="Mediasorter">
+<meta property="og:description" content="Your home photo archive sorts itself by people and scenes. No cloud: your photos never leave your computer.">
+{{template "seo" .}}
+<meta name="color-scheme" content="light dark">
+<script>
+  // a theme picked by hand wins over the system one; set before paint so the page doesn't flash
+  try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t } catch (e) {}
+</script>
+<link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/Manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/Unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/app.css?v={{.Ver}}">
+<script type="module" src="/static/app.js?v={{.Ver}}"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 32 32"><rect x="1" y="5" width="30" height="22" rx="1" fill="var(--film)"/><g fill="var(--hole)"><rect x="4" y="7" width="3" height="2"/><rect x="10" y="7" width="3" height="2"/><rect x="16" y="7" width="3" height="2"/><rect x="22" y="7" width="3" height="2"/><rect x="4" y="23" width="3" height="2"/><rect x="10" y="23" width="3" height="2"/><rect x="16" y="23" width="3" height="2"/><rect x="22" y="23" width="3" height="2"/></g><rect x="5" y="11" width="22" height="10" fill="var(--edge)"/></symbol>
+    <symbol id="ring" viewBox="0 0 110 80" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M8 52 C2 22 40 4 72 6 C104 8 112 34 98 54 C84 76 34 80 14 64 C6 56 10 40 22 30"/></symbol>
+    <symbol id="cross" viewBox="0 0 100 84" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M16 14 L86 70 M84 12 L18 72"/></symbol>
+    <symbol id="mag" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="1.6"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/"><svg width="32" height="32" aria-hidden="true"><use href="#logo"/></svg>Mediasorter</a>
+    <nav class="links" aria-label="Sections">
+      <a href="#stories">Two stories</a><a href="#can">Features</a><a href="#faq">FAQ</a>
+    </nav>
+    {{template "langswitch" .}}
+    <div class="theme" data-island="theme"></div>
+    <span class="hideout"><span id="kadrik-den"></span><a class="btn primary small" id="hideout" href="#download">Download</a></span>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Stop sorting photos. Go live.</h1>
+      <p class="lead">Mediasorter sorts your home photo archive by people and scenes, stacks the duplicates and finds any shot
+        from a description. All that's left for you is taking pictures. Someone wants the party photos? Two clicks.</p>
+      {{with .Release}}
+      <div data-island="download" data-files="{{json .Files}}">
+        <ul class="dl">
+          {{range .Files}}<li><a class="btn primary" href="{{.URL}}">Download for {{.Label}}</a><span>{{.Note}}{{if .MB}}, {{.MB}} MB{{end}}</span></li>
+          {{end}}
+        </ul>
+      </div>
+      <p class="small"><b>Your photos never leave your computer:</b> the AI models run right on it, no cloud, no account.
+        {{template "license" "Free for personal use"}}. Windows, Linux and Macs with M1 or newer.{{if .Tag}} Version {{.Tag}}, released {{date .Date}}.{{end}}</p>
+      {{end}}
+    </div>
+    <div class="sheet" role="img" aria-label="A contact sheet: the best shot in a series is circled in pencil, the rest are crossed out.">
+      {{template "strip" dict "n" 18 "shots" "sea-0 sunset-1 lake-2 mountains-3" "marks" "- - - -"}}
+      {{template "strip" dict "n" 22 "shots" "people-0 people-1 people-2 portrait-3" "marks" "ring cross cross -"}}
+      {{template "strip" dict "n" 26 "shots" "cat-0 dacha-1 forest-2 cake-3" "marks" "- - - -"}}
+      <span class="scrawl pencil">this</span>
+      <div class="note"><span class="pencil">vacation, July</span><span class="mono">sheet 7 of 214</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="stories">
+  <div class="wrap">
+    <div class="head">
+      <h2>Two stories</h2>
+      <p>Same requests, two lives. One spends evenings on folders, the other answers in two clicks.</p>
+    </div>
+    <div class="lanes">
+      <div class="lane">
+        <h3>Without Mediasorter</h3>
+        <p class="sub">Evenings go into folders.</p>
+        <ol class="vstrip">{{range $i, $f := .Comics.LaneA}}
+          <li class="panel"><div class="art">{{$f.Art}}</div><span class="no">{{inc $i}}A</span><p class="cap">{{$f.Cap}}</p></li>{{end}}
+        </ol>
+      </div>
+      <div class="lane">
+        <h3>With Mediasorter</h3>
+        <p class="sub">Doesn't sort. Just lives.</p>
+        <ol class="vstrip">{{range $i, $f := .Comics.LaneB}}
+          <li class="panel"><div class="art">{{$f.Art}}</div><span class="no">{{inc $i}}A</span><p class="cap">{{$f.Cap}}</p></li>{{end}}
+        </ol>
+      </div>
+    </div>
+
+    <h2 class="vh">Three more evenings you get back</h2>
+    <div class="vign">
+      <figure class="vf">
+        <div class="strip"><div class="edge t"><span>Mediasorter 400</span><span>23 ▸</span></div>
+          <div class="scr sa" role="img" aria-label="Searching for 'cake with candles' found six shots with a cake">
+            <div class="q"><svg width="14" height="14" aria-hidden="true"><use href="#mag"/></svg>cake with candles<i class="caret"></i></div>
+            <div class="cnt mono">6 shots found</div>
+            <div class="cs">{{range $i, $s := split "cake-0 cake-1 cake-2 cake-3 cake-4 cake-5"}}<div class="slot"><img src="/static/shots/{{$s}}.svg" alt="" loading="lazy"><span>{{add $i 23}}A</span></div>{{end}}</div>
+          </div>
+          <div class="edge b"><span>23A</span><span>24</span></div></div>
+        <figcaption><span class="mono">Frame 23</span><b>Where's that photo?</b> Type what you remember: "cake with candles". The shot turns up, even if it's buried in a folder called "Misc".</figcaption>
+      </figure>
+      <figure class="vf">
+        <div class="strip"><div class="edge t"><span>Mediasorter 400</span><span>24 ▸</span></div>
+          <div class="scr sb" role="img" aria-label="Collections by person: Dan, Anna, Mom, Me, each one already sent as a ZIP">
+            <div class="mt" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="mb">
+              <div class="ms"><span>All photos</span><span>People</span><span>Search</span><span class="on">Collections</span></div>
+              <div class="mm">
+                <div class="mh"><b>Collections</b><span class="mono">4</span></div>
+                {{range split "Dan:212:people-1 Anna:148:portrait-2 Mom:48:people-3 Me:356:portrait-4"}}{{$p := splitc .}}
+                <div class="prow"><img src="/static/shots/{{index $p 2}}.svg" alt="" loading="lazy"><span class="who"><b>{{index $p 0}}</b><span class="mono">{{index $p 1}} photos</span></span><span class="zip">ZIP</span><span class="ok">sent</span></div>{{end}}
+                <p class="sum">Four ZIPs in half a minute</p>
+              </div>
+            </div>
+          </div>
+          <div class="edge b"><span>24A</span><span>25</span></div></div>
+        <figcaption><span class="mono">Frame 24</span><b>After the trip, everyone gets their photos.</b> The app sorts the shots by person, you just send the ZIPs.</figcaption>
+      </figure>
+      <figure class="vf">
+        <div class="strip"><div class="edge t"><span>Mediasorter 400</span><span>25 ▸</span></div>
+          <div class="scr sc" role="img" aria-label="Mom's laptop, Dad's USB sticks and my own computer merged into one family archive: copies folded into one, each series kept its best shot. 47,000 files before, 21,300 after, 64 GB freed">
+            <div class="srcs"><span class="src">Mom's laptop</span><span class="src">Dad's USB sticks</span><span class="src">My computer</span></div>
+            <div class="dstrow"><span class="dst">Family archive</span><span class="pencil">← three sources, one folder</span></div>
+            <p class="rowlab mono">copies</p>
+            <div class="row">{{range $i, $s := split "sea-2 sea-2 sea-2 sea-4 sea-5"}}<div class="cp"><img src="/static/shots/{{$s}}.svg" alt="" loading="lazy">{{if eq $i 0}}<span class="badge">×3</span>{{end}}{{if or (eq $i 1) (eq $i 2)}}<svg class="marks x"><use href="#cross"/></svg>{{end}}</div>{{end}}</div>
+            <p class="rowlab mono">series</p>
+            <div class="row">{{range $i, $s := split "people-4 people-5 people-4 people-5 people-4"}}<div class="cp"><img src="/static/shots/{{$s}}.svg" alt="" loading="lazy">{{if eq $i 2}}<svg class="marks ring"><use href="#ring"/></svg>{{else}}<svg class="marks x"><use href="#cross"/></svg>{{end}}</div>{{end}}</div>
+            <p class="ctr"><b>47,000 files before, 21,300 after.</b> <span class="gb mono">64 GB freed.</span></p>
+          </div>
+          <div class="edge b"><span>25A</span><span>26</span></div></div>
+        <figcaption><span class="mono">Frame 25</span><b>One archive instead of three.</b> Mom's laptop, Dad's USB sticks and your own computer in one folder. Copies fold into one shot, and each series keeps its best.</figcaption>
+      </figure>
+    </div>
+
+    <div class="cta">
+      <div>
+        <p class="pencil">I want that too</p>
+        <p>Install it tonight, and by morning the archive has sorted itself. Free, no account, your photos never leave your computer.</p>
+      </div>
+      <a class="btn primary big" href="#download">Download free</a>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="can">
+  <div class="wrap">
+    <div class="head">
+      <h2>It does the boring part</h2>
+      <p>Everything runs on your computer. No cloud, no account: your photos don't go anywhere.</p>
+    </div>
+    <div class="log">
+      <div>
+        <div class="fart f1" aria-hidden="true"><span class="face on"><img src="/static/shots/portrait-0.svg" alt=""></span><span class="face"><img src="/static/shots/portrait-1.svg" alt=""></span><span class="face"><img src="/static/shots/cat-2.svg" alt=""></span><span class="pencil">Mike</span></div>
+        <span class="mono">01</span><h3>Finds people for you</h3>
+        <p>Finds faces and groups them by person. Name someone once, and all their photos from every year are on one page.</p></div>
+      <div>
+        <div class="fart f2" aria-hidden="true"><img src="/static/shots/sea-1.svg" alt=""><span class="pencil">sea<br>sunset<br>boat</span></div>
+        <span class="mono">02</span><h3>32 scenes</h3>
+        <p>Sea, mountains, food, cats, kids, documents, receipts, screenshots. No tagging needed.</p></div>
+      <div>
+        <div class="fart f3" aria-hidden="true"><span class="q">cat on the sofa</span><img src="/static/shots/cat-3.svg" alt=""><img src="/static/shots/cat-4.svg" alt=""><img src="/static/shots/cat-5.svg" alt=""></div>
+        <span class="mono">03</span><h3>Search in plain words</h3>
+        <p>"Cake with candles", "passport", "cat on the sofa". In English or Russian.</p></div>
+      <div>
+        <div class="fart f4" aria-hidden="true"><span class="stack"><img src="/static/shots/people-2.svg" alt=""><svg class="marks ring"><use href="#ring"/></svg></span><span class="badge">×5</span></div>
+        <span class="mono">04</span><h3>Stacks and copies</h3>
+        <p>Series and duplicates sit in a stack, and one button keeps the best shot. Finds copies even after they went through a messenger.</p></div>
+      <div>
+        <div class="fart f5" aria-hidden="true"><img src="/static/shots/portrait-5.svg" alt=""><img src="/static/shots/cake-1.svg" alt=""><img src="/static/shots/dacha-2.svg" alt=""><span class="zip">ZIP</span></div>
+        <span class="mono">05</span><h3>Collections</h3>
+        <p>Photos for Grandma: pick them, pack a ZIP, send. Or press one button, and everyone gets their own collection.</p></div>
+      <div>
+        <div class="fart f6" aria-hidden="true"><span class="stack"><img src="/static/shots/forest-0.svg" alt=""><svg class="marks x"><use href="#cross"/></svg></span><span class="mono">Ctrl+Z<br>⌘Z</span></div>
+        <span class="mono">06</span><h3>Ctrl+Z / ⌘Z on everything</h3>
+        <p>Deleted files wait in quarantine until you empty it yourself. The app never changes your originals.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="download">
+  <div class="wrap">
+    <div class="head">
+      <h2>Download</h2>
+      <p>{{template "license" "Free for personal use"}}. On first launch the app downloads its AI models once, about 2 GB. After that it needs no internet.</p>
+    </div>
+    {{with .Release}}
+    <div class="platforms" data-island="platforms" data-files="{{json .Files}}">
+      {{range .Files}}
+      <div class="platform">
+        <div class="get">
+          <h3>{{.Label}}</h3>
+          <a class="btn primary big" href="{{.URL}}">Download for {{.Label}}{{if .MB}}, {{.MB}} MB{{end}}</a>
+          <p class="how">{{.How}}{{if .Why}} <span class="tip" tabindex="0">Why the warning?<span class="tip-body" role="tooltip">{{.Why}} <a href="{{.Help}}" rel="noopener">{{helpLabel .OS}}</a></span></span>{{end}}</p>
+          <dl class="spec"><div><dt>System</dt><dd>{{.Sys}}</dd></div></dl>
+        </div>
+        <div class="need">
+          <dl class="spec">
+            {{range .Reqs}}<div><dt>{{.What}}</dt><dd>{{.Min}}</dd>{{if .Good}}<dd class="fast"><b>Faster:</b> {{.Good}}</dd>{{end}}</div>
+            {{end}}
+          </dl>
+        </div>
+      </div>
+      {{end}}
+    </div>
+    {{end}}
+    <div class="pace">
+      <div><span class="mono">Memory</span><p>Runs with 8 GB, works at full speed with 16 GB. During the first scan the AI models take 5-6 GB.</p></div>
+      <div><span class="mono">Speed</span><p>A Mac with M3 Max sorts 20,000 photos in 2-2.5 hours, a regular laptop does it overnight.</p></div>
+      <div><span class="mono">After that</span><p>Only new files get scanned. Search and browsing are fast on any computer.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="nas">
+  <div class="wrap">
+    <h2>Archive on a NAS</h2>
+    <p class="text">Photos on network storage? Mediasorter runs as a Docker server on a NAS or any x64 home computer
+      and sorts the archive around the clock. Open it in a browser, or from the desktop app (its connection screen has a "server on the network" option).
+      Setup steps are <a href="https://github.com/ishpagin/mediasorter">in the README</a>.</p>
+  </div>
+</section>
+
+<section class="block" id="faq">
+  <div class="wrap">
+    <div class="head">
+      <h2>FAQ</h2>
+      <p>What people usually ask before installing.</p>
+    </div>
+    <div class="faq">
+      <details><summary>Is the app in English?</summary>
+        <p>Not yet: the app's interface is in Russian for now, this page is ahead of it. Search already understands
+          English, so "cake with candles" works.</p></details>
+      <details><summary>Do my photos get sent anywhere?</summary>
+        <p>No. The AI models run right on your computer: faces, scenes and search are all computed there. No cloud,
+          no account, and the app collects no stats. It needs the internet once, to download the models,
+          about 2 GB. After that you can pull the cable.</p></details>
+      <details><summary>Will it delete anything?</summary>
+        <p>Only what you delete yourself. Deleted files move to the <code>_photosorter_deleted</code> folder next to your archive,
+          and Ctrl+Z brings back your last steps. The space frees up when you delete that folder yourself.</p></details>
+      <details><summary>iPhone HEIC, video, RAW?</summary>
+        <p>Yes: JPEG, HEIC, PNG, WebP, RAW (CR3, CR2, NEF, ARW, DNG), MP4, MOV, MKV, AVI. It finds faces in videos frame by frame,
+          and copies that went through Telegram or WhatsApp match up with the originals.</p></details>
+      <details><summary>Do I need a graphics card?</summary>
+        <p>No. Everything works on the CPU, the first scan just takes longer. The app finds your GPU on its own: on Windows
+          any GPU, on a Mac the built-in one, on Linux NVIDIA.</p></details>
+      <details><summary>I have an Intel Mac</summary>
+        <p>There is no build for Intel Macs. You can run the Docker server on any other computer at home and open it
+          in a browser on your Mac.</p></details>
+      <details><summary>Where are names and collections stored?</summary>
+        <p>In a database on your computer: on Windows in <code>%LOCALAPPDATA%\Mediasorter</code>, on a Mac in
+          <code>~/Library/Caches/Mediasorter</code>, on Linux in <code>~/.cache/mediasorter</code>. Updating the app doesn't touch it.</p></details>
+      <details><summary>Why is it free? Can I use it at work?</summary>
+        <p>It's a side project: free for personal use, and the code is open. Selling the app or building a paid service
+          on it is not allowed, {{template "license" "PolyForm Noncommercial license"}}. For work use, contact the author.</p></details>
+      <details><summary>Who's the robot?</summary>
+        <p>That's Kadrik (from "kadr", Russian for a film frame). He follows your mouse, and you can click him, pet him and drag him around.
+          If he's in the way, click him: he hides behind the "Download" button. With "reduce motion" on in your system, he stays put.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="logo" href="/"><svg width="28" height="28" aria-hidden="true"><use href="#logo"/></svg>Mediasorter</a>
+    <nav aria-label="Links">
+      <a href="https://github.com/ishpagin/mediasorter">Source code</a>
+      <a href="https://github.com/ishpagin/mediasorter/releases">All releases</a>
+      <a href="https://github.com/ishpagin/mediasorter/issues">Report a bug</a>
+    </nav>
+    <span>{{template "license" "PolyForm Noncommercial license"}}, {{.Year}}</span>
+  </div>
+</footer>
+
+<div data-island="kadrik"></div>
+</body>
+</html>
+{{define "strip"}}<div class="strip">
+  <div class="edge t"><span>Mediasorter 400</span><span>{{.n}} ▸</span><span>{{add .n 2}}</span></div>
+  <div class="frames">{{$marks := split .marks}}{{range $i, $s := split .shots}}{{$m := index $marks $i}}<div class="frame"><img src="/static/shots/{{$s}}.svg" alt="">{{if eq $m "ring"}}<svg class="marks ring"><use href="#ring"/></svg>{{else if eq $m "cross"}}<svg class="marks x"><use href="#cross"/></svg>{{end}}</div>{{end}}</div>
+  <div class="edge b">{{range $i, $s := split .shots}}<span>{{add $.n $i}}A</span>{{end}}</div>
+</div>{{end}}
+{{define "license"}}<span class="tip" tabindex="0">{{.}}<span class="tip-body" role="tooltip">
+  <b>PolyForm Noncommercial 1.0.0.</b> You can use it, change it and share it with friends for free,
+  as long as you don't make money with it. Selling the app or building a paid service on it is not allowed.
+  <a href="https://github.com/ishpagin/mediasorter/blob/main/LICENSE" rel="noopener">Full text</a> ·
+  <a href="https://polyformproject.org/licenses/noncommercial/1.0.0/" rel="noopener">about the license at polyformproject.org</a>
+</span></span>{{end}}

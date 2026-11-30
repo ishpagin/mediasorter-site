@@ -73,6 +73,13 @@ nav.links a:hover { color: var(--ink); }
 #hideout { position: relative; z-index: 2; }
 @media (max-width: 760px) { nav.links { display: none; } header.top { padding-top: 20px; } header.top .wrap { gap: 12px; } }
 
+/* the language switch: two links, the current one looks pressed like the theme buttons next to it */
+nav.lang { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--rule); border-radius: 19px; }
+nav.lang a { min-width: 32px; height: 30px; display: grid; place-items: center; padding: 0 6px; border-radius: 15px;
+  font-size: 13px; font-weight: 600; text-decoration: none; color: var(--muted); }
+nav.lang a:hover { color: var(--ink); }
+nav.lang a[aria-current="page"] { background: var(--bg2); color: var(--ink); }
+
 /* theme switch (Theme.vue) */
 .theme .sw { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--rule); border-radius: 19px; }
 .theme button { width: 32px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 15px;

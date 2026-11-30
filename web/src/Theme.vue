@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // System / light / dark. System is the default; a hand-picked theme is remembered in this browser only.
 import { ref } from 'vue'
+import { t } from './i18n'
 
 type Mode = 'system' | 'light' | 'dark'
 
@@ -29,14 +30,14 @@ function pick(m: Mode) {
 }
 
 const modes: { m: Mode; label: string }[] = [
-  { m: 'system', label: 'Тема как в системе' },
-  { m: 'light', label: 'Светлая тема' },
-  { m: 'dark', label: 'Тёмная тема' },
+  { m: 'system', label: t('Тема как в системе') },
+  { m: 'light', label: t('Светлая тема') },
+  { m: 'dark', label: t('Тёмная тема') },
 ]
 </script>
 
 <template>
-  <div class="sw" role="group" aria-label="Тема">
+  <div class="sw" role="group" :aria-label="t('Тема')">
     <button v-for="b in modes" :key="b.m" type="button" :aria-pressed="mode === b.m" :aria-label="b.label"
             :title="b.label" @click="pick(b.m)">
       <svg v-if="b.m === 'system'" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M7 17h6M10 13.5V17"/></svg>

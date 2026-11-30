@@ -1,0 +1,44 @@
+{{/* Shared by both languages: what search engines and link previews read, and the language switch. */}}
+{{define "seo"}}
+<link rel="canonical" href="{{.URL}}">
+<link rel="alternate" hreflang="en" href="{{.Base}}/">
+<link rel="alternate" hreflang="ru" href="{{.Base}}/ru/">
+<link rel="alternate" hreflang="x-default" href="{{.Base}}/">
+<link rel="alternate" type="text/markdown" href="{{.MD}}" title="Markdown">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mediasorter">
+<meta property="og:url" content="{{.URL}}">
+<meta property="og:locale" content="{{if eq .Lang "ru"}}ru_RU{{else}}en_US{{end}}">
+<meta property="og:locale:alternate" content="{{if eq .Lang "ru"}}en_US{{else}}ru_RU{{end}}">
+<meta property="og:image" content="{{.Base}}/static/og-{{.Lang}}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{.Base}}/static/og-{{.Lang}}.png">
+{{with .LD}}<script type="application/ld+json">{{.}}</script>{{end}}
+{{end}}
+
+{{define "langswitch"}}<nav class="lang" aria-label="{{if eq .Lang "ru"}}Язык{{else}}Language{{end}}">
+  <a href="/" hreflang="en" lang="en"{{if eq .Lang "en"}} aria-current="page"{{end}}>EN</a>
+  <a href="/ru/" hreflang="ru" lang="ru"{{if eq .Lang "ru"}} aria-current="page"{{end}}>RU</a>
+</nav>{{end}}
+
+{{define "notfound"}}<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{if eq .Lang "ru"}}Страница не найдена{{else}}Page not found{{end}}: Mediasorter</title>
+<link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css?v={{.Ver}}">
+</head>
+<body>
+<main class="block"><div class="wrap">
+{{if eq .Lang "ru"}}<h1>Такой страницы нет</h1>
+<p><a href="/ru/">На главную</a></p>
+{{else}}<h1>This page doesn't exist</h1>
+<p><a href="/">Go to the home page</a></p>{{end}}
+</div></main>
+</body>
+</html>{{end}}

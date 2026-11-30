@@ -1,5 +1,7 @@
-// mediasorter-site: the product page. Go renders the whole page, Vue (web/) only brings the download picker,
-// the theme switch and Кадрик the mascot to life. The latest release comes from the GitHub API, refreshed hourly.
+// mediasorter-site: the product page, English at / and Russian at /ru/. Go renders the whole page, Vue (web/)
+// only brings the download picker, the theme switch and Кадрик the mascot to life. The latest release comes
+// from the GitHub API, refreshed hourly. For search engines and LLMs: sitemap.xml, robots.txt, llms.txt and
+// every page as markdown (index.md).
 //
 //	PORT=8080 GITHUB_TOKEN=... mediasorter-site
 package main
@@ -12,19 +14,18 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"io"
 	"io/fs"
 	"log"
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 )
 
 const repo = "ishpagin/mediasorter"
-
-//go:embed page.html
-var pageSrc string
 
 // revision: the commit this build came from, written by the deploy workflow ("dev" locally); sent as
 // X-Revision so the workflow can tell when Amvera has switched to it
@@ -47,6 +48,9 @@ type Frame struct {
 	Art template.HTML
 }
 
+// htmlOf: our own drawings, not user input
+func htmlOf(s string) template.HTML { return template.HTML(s) }
+
 func comics() Comics {
 	var raw struct{ LaneA, LaneB [][2]string }
 	if err := json.Unmarshal(comicsSrc, &raw); err != nil {
@@ -55,7 +59,7 @@ func comics() Comics {
 	conv := func(in [][2]string) []Frame {
 		out := make([]Frame, len(in))
 		for i, f := range in {
-			out[i] = Frame{Cap: f[0], Art: template.HTML(f[1])} // our own drawings, not user input
+			out[i] = Frame{Cap: f[0], Art: htmlOf(f[1])}
 		}
 		return out
 	}
@@ -88,6 +92,7 @@ type Req struct {
 type Release struct {
 	Tag   string
 	Date  time.Time
+	MB    map[string]int // asset name -> size
 	Files []File
 }
 
@@ -159,25 +164,31 @@ func fetchRelease() (*Release, error) {
 	if err := json.NewDecoder(resp.Body).Decode(&gh); err != nil {
 		return nil, err
 	}
-	r := &Release{Tag: gh.Tag, Date: gh.Date, Files: files()}
-	for i, f := range r.Files {
-		for _, a := range gh.Assets {
-			if a.Name == f.Name {
-				r.Files[i].MB = (a.Size + 1<<19) >> 20
-			}
-		}
+	r := &Release{Tag: gh.Tag, Date: gh.Date, MB: map[string]int{}}
+	for _, a := range gh.Assets {
+		r.MB[a.Name] = (a.Size + 1<<19) >> 20
 	}
 	return r, nil
 }
 
-func main() {
-	page := template.Must(template.New("page").Funcs(template.FuncMap{
+// in: the release with its downloads described in lang
+func (r *Release) in(lang string) *Release {
+	out := *r
+	out.Files = filesIn(lang)
+	for i := range out.Files {
+		out.Files[i].MB = r.MB[out.Files[i].Name]
+	}
+	return &out
+}
+
+func funcs(lang string) template.FuncMap {
+	return template.FuncMap{
 		"json": func(v any) (string, error) { // props for a Vue island, escaped by the attribute context
 			b, err := json.Marshal(v)
 			return string(b), err
 		},
 		"inc":       func(i int) int { return i + 1 },
-		"helpLabel": helpLabel,
+		"helpLabel": func(os string) string { return helpLabelIn(lang, os) },
 		"add":       func(a, b int) int { return a + b },
 		"split":     strings.Fields,
 		"splitc":    func(s string) []string { return strings.Split(s, ":") },
@@ -188,50 +199,183 @@ func main() {
 			}
 			return m
 		},
-		"date": func(t time.Time) string {
-			months := []string{"января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября",
-				"октября", "ноября", "декабря"}
-			return fmt.Sprintf("%d %s %d", t.Day(), months[t.Month()-1], t.Year())
-		},
-	}).Parse(pageSrc))
+		"date": func(t time.Time) string { return dateIn(lang, t) },
+	}
+}
 
+// site: each page rendered once per release (it only changes with it), with its markdown read off it
+type site struct {
+	tmpl  map[string]*template.Template
+	art   Comics
+	ver   string
+	rel   atomic.Pointer[Release]
+	mu    sync.Mutex
+	for_  *Release // the release cache is for
+	cache map[string]*rendered
+}
+
+type rendered struct {
+	html []byte
+	md   string
+}
+
+func (s *site) page(lang string) (*rendered, error) {
+	r := s.rel.Load()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.for_ != r {
+		s.for_, s.cache = r, map[string]*rendered{}
+	}
+	if p := s.cache[lang]; p != nil {
+		return p, nil
+	}
+	data := map[string]any{
+		"Lang": lang, "Base": base, "URL": base + pathOf(lang), "MD": base + pathOf(lang) + "index.md",
+		"Release": r.in(lang), "Comics": comicsIn(lang, s.art), "Ver": s.ver, "Year": time.Now().Year(),
+	}
+	var buf bytes.Buffer
+	name := "page." + lang + ".html"
+	if err := s.tmpl[lang].ExecuteTemplate(&buf, name, data); err != nil {
+		return nil, err
+	}
+	// the structured data comes from the page itself (its FAQ and description), so render it twice
+	faq, desc, md := readPage(buf.Bytes(), base+pathOf(lang))
+	data["LD"] = ld(lang, r, faq, desc)
+	buf.Reset()
+	if err := s.tmpl[lang].ExecuteTemplate(&buf, name, data); err != nil {
+		return nil, err
+	}
+	p := &rendered{buf.Bytes(), md}
+	s.cache[lang] = p
+	return p, nil
+}
+
+// load: the site with both pages rendered once, so a broken template fails the start, not the first visitor
+func load() (*site, fs.FS, error) {
 	static, _ := fs.Sub(dist, "web/dist")
-	ver := hashOf(static) // cache busting for app.js / app.css
+	s := &site{tmpl: map[string]*template.Template{}, art: comics(), ver: hashOf(static)} // ver: cache busting
+	for _, l := range langs {
+		t, err := template.New("").Funcs(funcs(l)).ParseFS(i18nFS, "i18n/shared.html", "i18n/page."+l+".html")
+		if err != nil {
+			return nil, nil, err
+		}
+		s.tmpl[l] = t
+	}
+	s.rel.Store(&Release{})
+	for _, l := range langs {
+		if _, err := s.page(l); err != nil {
+			return nil, nil, fmt.Errorf("page %s: %w", l, err)
+		}
+	}
+	return s, static, nil
+}
 
-	var rel atomic.Pointer[Release]
-	rel.Store(&Release{Files: files()})
+func main() {
+	s, static, err := load()
+	if err != nil {
+		log.Fatal(err)
+	}
 	go func() {
 		for {
 			if r, err := fetchRelease(); err != nil {
 				log.Printf("release: %v", err)
 			} else {
-				rel.Store(r)
+				s.rel.Store(r)
 			}
 			time.Sleep(time.Hour)
 		}
 	}()
 
-	art := comics()
-	mux := http.NewServeMux()
-	mux.Handle("GET /static/", http.StripPrefix("/static/", cached(http.FileServerFS(static))))
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		var buf bytes.Buffer
-		err := page.Execute(&buf, map[string]any{
-			"Release": rel.Load(), "Comics": art, "Ver": ver, "Year": time.Now().Year(),
-		})
-		if err != nil {
-			log.Print(err)
-			http.Error(w, "page error", http.StatusInternalServerError)
-			return
-		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Cache-Control", "public, max-age=300")
-		buf.WriteTo(w)
-	})
-
 	addr := ":" + env("PORT", "8080")
 	log.Printf("mediasorter-site on %s", addr)
-	log.Fatal(http.ListenAndServe(addr, headers(mux)))
+	log.Fatal(http.ListenAndServe(addr, headers(gzipped(s.routes(static)))))
+}
+
+func (s *site) routes(static fs.FS) *http.ServeMux {
+	mux := http.NewServeMux()
+	mux.Handle("GET /static/", http.StripPrefix("/static/", cached(http.FileServerFS(static))))
+	htmlPage := func(lang string) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			if lang == "en" && remembers(r, "ru") { // came back to / after picking Russian: go there again
+				http.Redirect(w, r, "/ru/", http.StatusFound)
+				return
+			}
+			p, err := s.page(lang)
+			if err != nil {
+				log.Print(err)
+				http.Error(w, "page error", http.StatusInternalServerError)
+				return
+			}
+			if lang == "ru" || switched(r) {
+				http.SetCookie(w, &http.Cookie{Name: "lang", Value: lang, Path: "/", MaxAge: 365 * 24 * 3600, SameSite: http.SameSiteLaxMode})
+			}
+			w.Header().Set("Vary", "Cookie")
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("Cache-Control", "public, max-age=300")
+			w.Write(p.html)
+		}
+	}
+	text := func(ctype string, body func() (string, error)) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			b, err := body()
+			if err != nil {
+				log.Print(err)
+				http.Error(w, "error", http.StatusInternalServerError)
+				return
+			}
+			w.Header().Set("Content-Type", ctype+"; charset=utf-8")
+			w.Header().Set("Cache-Control", "public, max-age=3600")
+			io.WriteString(w, b)
+		}
+	}
+	md := func(lang string) func() (string, error) {
+		return func() (string, error) {
+			p, err := s.page(lang)
+			if err != nil {
+				return "", err
+			}
+			return p.md, nil
+		}
+	}
+	for _, l := range langs {
+		mux.HandleFunc("GET "+pathOf(l)+"{$}", htmlPage(l))
+		mux.HandleFunc("GET "+pathOf(l)+"index.md", text("text/markdown", md(l)))
+	}
+	mux.Handle("GET /ru", http.RedirectHandler("/ru/", http.StatusMovedPermanently))
+	mux.HandleFunc("GET /robots.txt", text("text/plain", func() (string, error) { return robots, nil }))
+	mux.HandleFunc("GET /sitemap.xml", text("application/xml", func() (string, error) {
+		if r := s.rel.Load(); r.Tag != "" {
+			return sitemap(r.Date.Format("2006-01-02")), nil
+		}
+		return sitemap(time.Now().Format("2006-01-02")), nil
+	}))
+	mux.HandleFunc("GET /llms.txt", text("text/plain", func() (string, error) {
+		b, err := i18nFS.ReadFile("i18n/llms.en.md")
+		return string(b), err
+	}))
+	mux.HandleFunc("GET /llms-full.txt", text("text/plain", md("en")))
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		lang := "en"
+		if strings.HasPrefix(r.URL.Path, "/ru/") {
+			lang = "ru"
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusNotFound)
+		s.tmpl[lang].ExecuteTemplate(w, "notfound", map[string]any{"Lang": lang, "Ver": s.ver})
+	})
+	return mux
+}
+
+// remembers: the visitor picked lang on an earlier visit (the cookie the language switch leaves)
+func remembers(r *http.Request, lang string) bool {
+	c, err := r.Cookie("lang")
+	return err == nil && c.Value == lang && !switched(r)
+}
+
+// switched: the visitor came here with the language switch, from the other language's page of this site
+func switched(r *http.Request) bool {
+	ref := r.Header.Get("Referer")
+	return strings.HasPrefix(ref, base+"/ru/") || strings.HasPrefix(ref, "http://"+r.Host+"/ru/")
 }
 
 func headers(h http.Handler) http.Handler {

@@ -7,8 +7,7 @@
 <meta name="description" content="Бесплатная программа для Windows, macOS и Linux. Сама находит людей на фото, раскладывает кадры по сюжетам, ищет по описанию и убирает дубли. Фото не покидают компьютер.">
 <meta property="og:title" content="Mediasorter">
 <meta property="og:description" content="Домашний архив сам раскладывается по людям и сюжетам. Без облака: фото не покидают компьютер.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://mediasorter.shpagin.dev/">
+{{template "seo" .}}
 <meta name="color-scheme" content="light dark">
 <script>
   // a theme picked by hand wins over the system one; set before paint so the page doesn't flash
@@ -32,10 +31,11 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="/"><svg width="32" height="32" aria-hidden="true"><use href="#logo"/></svg>Mediasorter</a>
+    <a class="logo" href="/ru/"><svg width="32" height="32" aria-hidden="true"><use href="#logo"/></svg>Mediasorter</a>
     <nav class="links" aria-label="Разделы">
       <a href="#stories">Две истории</a><a href="#can">Что умеет</a><a href="#faq">Вопросы</a>
     </nav>
+    {{template "langswitch" .}}
     <div class="theme" data-island="theme"></div>
     <span class="hideout"><span id="kadrik-den"></span><a class="btn primary small" id="hideout" href="#download">Скачать</a></span>
   </div>
@@ -264,7 +264,7 @@
 
 <footer class="foot">
   <div class="wrap">
-    <a class="logo" href="/"><svg width="28" height="28" aria-hidden="true"><use href="#logo"/></svg>Mediasorter</a>
+    <a class="logo" href="/ru/"><svg width="28" height="28" aria-hidden="true"><use href="#logo"/></svg>Mediasorter</a>
     <nav aria-label="Ссылки">
       <a href="https://github.com/ishpagin/mediasorter">Исходники</a>
       <a href="https://github.com/ishpagin/mediasorter/releases">Все версии</a>
