@@ -64,6 +64,9 @@ header.top.stuck { padding: 12px 0; background: color-mix(in srgb, var(--bg) 88%
 header.top .wrap { display: flex; align-items: center; gap: 24px; }
 .logo { display: flex; align-items: center; gap: 10px; font: 600 18px/1 Unbounded, sans-serif; text-decoration: none; margin-right: auto; }
 .logo svg { flex: none; }
+/* the smallest phones fit only the mark; the name stays for screen readers */
+@media (max-width: 380px) { header.top .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; } }
 nav.links { display: flex; gap: 24px; font-size: 15px; }
 nav.links a { text-decoration: none; color: var(--muted); }
 nav.links a:hover { color: var(--ink); }
@@ -79,6 +82,8 @@ nav.lang a { min-width: 32px; height: 30px; display: grid; place-items: center; 
   font-size: 13px; font-weight: 600; text-decoration: none; color: var(--muted); }
 nav.lang a:hover { color: var(--ink); }
 nav.lang a[aria-current="page"] { background: var(--bg2); color: var(--ink); }
+/* a phone header has no room for both: only the way to the other language stays */
+@media (max-width: 540px) { nav.lang a[aria-current="page"] { display: none; } }
 
 /* theme switch (Theme.vue) */
 .theme .sw { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--rule); border-radius: 19px; }
@@ -343,7 +348,7 @@ header.top.kadrik-out { overflow: visible; }
 
 /* grid columns may shrink below their content, or the page gets wider than a phone */
 .hero .wrap > *, .lanes > *, .vign > *, .log > *, .platform > *, .faq > *, .pace > *, .frame, .slot, .cp { min-width: 0; }
-@media (max-width: 480px) { .hideout { display: none; } } /* the hero has the big button right below */
+@media (max-width: 490px) { .hideout { display: none; } } /* the hero has the big button right below */
 .hero .small b { color: var(--ink); font-weight: 700; }
 
 /* license tooltip: on hover, keyboard focus or a tap; stays open while the pointer is over it, so the links work */

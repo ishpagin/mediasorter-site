@@ -63,6 +63,7 @@ let timers: number[] = []
 let steps: number[] = [] // the current den move, dropped by the next one
 let jumping = false // diving into the den or climbing out: peeks and cheers wait
 let lastSide: Side = 'in'
+let ceil = 0 // page y of the header's bottom: he follows under it, off its links and switches
 let press: { px: number; py: number; ox: number; oy: number; dragged: boolean } | null = null
 
 const inDen = computed(() => mode.value === 'hide')
@@ -174,7 +175,20 @@ function home() {
 }
 
 function button() {
-  return document.getElementById('hideout')?.getBoundingClientRect() ?? null
+  const r = document.getElementById('hideout')?.getBoundingClientRect()
+  return r?.width ? r : null // hidden on phones: no den there
+}
+
+function ceiling() {
+  const h = document.querySelector('header.top')?.getBoundingClientRect()
+  ceil = h ? h.bottom + scrollY + 8 : 0 // 8px spare: leaning, his corners rise a bit
+}
+
+// the switches sit just left of the button: no room to lean out that side without covering them
+function cramped() {
+  const r = button()
+  const n = document.querySelector('.hideout')?.previousElementSibling?.getBoundingClientRect()
+  return !!r && !!n && r.left - n.right < 28 + LEAN
 }
 
 function tick(now: number) {
@@ -191,14 +205,21 @@ function tick(now: number) {
     const d = Math.hypot(dx, dy)
     // a spring to the spot GAP short of the cursor: he speeds up, slows down and settles about 0.3 s behind
     const tx = d > GAP ? dx - (dx / d) * GAP : 0
-    const ty = d > GAP ? dy - (dy / d) * GAP : 0
+    const ty = Math.max(d > GAP ? dy - (dy / d) * GAP : 0, ceil - y.value)
     vx += (130 * tx - 19 * vx) * dt
     vy += (130 * ty - 19 * vy) * dt
     // at rest: stop writing, or Vue re-renders him every frame for nothing
-    if (!tx && !ty && Math.abs(vx) + Math.abs(vy) < 2) vx = vy = 0
+    if (Math.abs(tx) + Math.abs(ty) < 1 && Math.abs(vx) + Math.abs(vy) < 2) vx = vy = 0
     if (vx || vy) {
+      const was = y.value
       x.value += vx * dt
       y.value += vy * dt
+      // the spring overshoots: driving up he stops dead at the header. Left above it (dropped there, or the
+      // header grew) the spring above takes him down instead of a jump
+      if (was >= ceil && y.value < ceil) {
+        y.value = ceil
+        vy = 0
+      }
     }
     moving.value = Math.hypot(vx, vy) > 40
     if (moving.value && Math.abs(dx) > 8) left.value = dx < 0
@@ -232,6 +253,7 @@ function onMove(e: PointerEvent) {
   mx = e.pageX
   my = e.pageY
   lastMove = Date.now()
+  ceiling()
   near.value = !!(e.target as Element | null)?.closest?.('.btn.primary')
   if (mode.value === 'sleep') mode.value = 'follow'
   if (press && mode.value !== 'drag' && Math.hypot(e.pageX - press.px, e.pageY - press.py) > 4) {
@@ -257,6 +279,7 @@ function onMove(e: PointerEvent) {
 
 // the header gets thinner once the page scrolls: less room above the button
 function onScroll() {
+  ceiling()
   if (mode.value === 'hide') room.value = button()?.top ?? room.value
 }
 
@@ -367,7 +390,7 @@ function peekLater() {
     room.value = button()?.top ?? 40
     // a thin, scrolled header has no room above the button: only the sides and below then
     const sides: Side[] = room.value < 30 ? ['right', 'bottom', 'left'] : ['top', 'right', 'bottom', 'left']
-    const choice = sides.filter((s) => s !== lastSide)
+    const choice = sides.filter((s) => s !== lastSide && !(s === 'left' && cramped()))
     const s = choice[Math.floor(Math.random() * choice.length)] ?? 'top'
     if (!cheer.value) slide((lastSide = s))
     // the way out below is longer, he still gets about a second out
@@ -427,6 +450,7 @@ function petted() {
 
 onMounted(() => {
   home()
+  ceiling()
   px = x.value
   addEventListener('pointermove', onMove, { passive: true })
   document.documentElement.addEventListener('pointerleave', onLeave)
