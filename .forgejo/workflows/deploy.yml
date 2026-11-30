@@ -1,7 +1,7 @@
 # MR (pull_request): build the islands and the server, a green check is needed to merge.
-# Push to master (= a merged MR): the same, then deploy through amvera-edge (the site shares a container with ss).
-# Rollback: Actions, "Run workflow", put any older commit or tag in "ref": it is checked and deployed the same way.
-# Done means the site answers through edge with X-Revision equal to the deployed commit; until then the old one keeps serving.
+# Push to master (= a merged MR): the same, then build the binary and deploy it to velox (systemd unit
+# mediasorter-site behind Caddy). Rollback: Actions, "Run workflow", put any older commit or tag in "ref": it is
+# checked and deployed the same way. Done means mediasorter.shpagin.dev answers with X-Revision equal to the commit.
 on:
   push:
     branches: [master]
@@ -27,7 +27,25 @@ jobs:
       - name: deploy
         if: github.event_name != 'pull_request'
         env:
-          AMVERA_SSH_KEY: ${{ secrets.AMVERA_SSH_KEY }} # its public half is added in Amvera's account settings
-        # the site lives in one Amvera container with the other small apps, see ishpagin/amvera-edge: deploy.sh
-        # stages this commit, rebuilds the whole bundle and waits until the site answers with this sha
-        run: bash /var/lib/forgejo-runner/edge/edge/deploy.sh app site src
+          VELOX_DEPLOY_KEY: ${{ secrets.VELOX_DEPLOY_KEY }} # its public half is in ~deploy/.ssh/authorized_keys on velox
+        # the islands built in check are embedded into the binary; app-deploy on velox (a forced ssh command) swaps
+        # the binary, restarts the unit and prints the revision it answers with locally
+        run: |
+          cd src
+          rev=$(git rev-parse HEAD)
+          echo "$rev" > REVISION
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 /usr/local/go/bin/go build -trimpath -ldflags="-s -w" -o site.bin .
+          key=$(mktemp) && kh=$(mktemp) && trap 'rm -f "$key" "$kh"' EXIT
+          printf '%s\n' "$VELOX_DEPLOY_KEY" > "$key"
+          echo '[195.63.166.171]:43022 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAZHDjls0bXCxnucFs7sSlsM8r6g7elgwcK3iAkcftnz' > "$kh"
+          got=$(ssh -i "$key" -o IdentitiesOnly=yes -o UserKnownHostsFile="$kh" -o StrictHostKeyChecking=yes -p 43022 \
+            deploy@195.63.166.171 mediasorter-site < site.bin)
+          [ "$got" = "$rev" ] || { echo "velox answers with '$got', want $rev" >&2; exit 1; }
+          # through Caddy, pinned to velox so a stale DNS cache on pillow cannot fool the check
+          for i in $(seq 30); do
+            got=$(curl -sI -m 10 --resolve mediasorter.shpagin.dev:443:195.63.166.171 https://mediasorter.shpagin.dev/ | tr -d '\r' | sed -n 's/^x-revision: //Ip' || true)
+            [ "$got" = "$rev" ] && { echo "live: $rev"; exit 0; }
+            sleep 10
+          done
+          echo "mediasorter.shpagin.dev does not answer with $rev" >&2
+          exit 1

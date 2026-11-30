@@ -35,5 +35,6 @@ go run .            # http://localhost:8080, порт меняет PORT
 
 ## Деплой
 
-Мерж в `master` на Forgejo. Дальше push-mirror сам отправляет код в Amvera, и она собирает `Dockerfile`
-по `amvera.yml`. Домен `mediasorter.shpagin.dev` привязан в настройках проекта в Amvera.
+Мерж в `master` на Forgejo. Workflow собирает бинарник на раннере pillow и выкатывает его на velox: systemd-юнит
+`mediasorter-site` за Caddy, домен `mediasorter.shpagin.dev` смотрит на velox. Откат: Actions, "Run workflow" со старым
+коммитом в `ref`. `Dockerfile` и `amvera.yml` остались с времён Amvera и для деплоя не нужны.
