@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mediasorter: offline photo organizer with face recognition</title>
-<meta name="description" content="Free photo organizer for Windows, macOS and Linux. Finds faces, sorts by scene, searches by description, cleans up duplicates. Photos stay on your computer.">
+<title>Mediasorter: photo organizer with face recognition that runs on your computer</title>
+<meta name="description" content="Free photo organizer for Windows, macOS and Linux. Finds faces, sorts by scene, searches by description, cleans up duplicates. Works with folders, a NAS or Google Drive, and the AI runs on your computer.">
 <meta property="og:title" content="Mediasorter">
-<meta property="og:description" content="Your home photo archive sorts itself by people and scenes. No cloud: your photos never leave your computer.">
+<meta property="og:description" content="Your home photo archive sorts itself by people and scenes. The AI runs on your computer: your photos don't go to us or anyone else.">
 {{template "seo" .}}
 <meta name="color-scheme" content="light dark">
 <script>
@@ -26,6 +26,10 @@
     <symbol id="ring" viewBox="0 0 110 80" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M8 52 C2 22 40 4 72 6 C104 8 112 34 98 54 C84 76 34 80 14 64 C6 56 10 40 22 30"/></symbol>
     <symbol id="cross" viewBox="0 0 100 84" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M16 14 L86 70 M84 12 L18 72"/></symbol>
     <symbol id="mag" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="ic-folder" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.4l2 2.2h8.6A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></symbol>
+    <symbol id="ic-nas" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><rect x="7" y="6" width="10" height="4"/><rect x="7" y="12" width="10" height="4"/></g><circle cx="12" cy="18.6" r="1" fill="currentColor"/></symbol>
+    <symbol id="ic-pc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2 19h20"/></g></symbol>
+    <symbol id="ic-gdrive" viewBox="0 0 87.3 78"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0-1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></symbol>
   </defs>
 </svg>
 
@@ -33,7 +37,7 @@
   <div class="wrap">
     <a class="logo" href="/"><svg width="32" height="32" aria-hidden="true"><use href="#logo"/></svg><span>Mediasorter</span></a>
     <nav class="links" aria-label="Sections">
-      <a href="#stories">Two stories</a><a href="#can">Features</a><a href="#faq">FAQ</a>
+      <a href="#stories">Two stories</a><a href="#can">Features</a><a href="#sources">Sources</a><a href="#faq">FAQ</a>
     </nav>
     {{template "langswitch" .}}
     <div class="theme" data-island="theme"></div>
@@ -55,7 +59,7 @@
           {{end}}
         </ul>
       </div>
-      <p class="small"><b>Your photos never leave your computer:</b> the AI models run right on it, no cloud, no account.
+      <p class="small"><b>The AI runs on your computer:</b> your photos don't go to us or anyone else. No sign-up.
         {{template "license" "Free for personal use"}}. Windows, Linux and Macs with M1 or newer.{{if .Tag}} Version {{.Tag}}, released {{date .Date}}.{{end}}</p>
       {{end}}
     </div>
@@ -140,7 +144,7 @@
     <div class="cta">
       <div>
         <p class="pencil">I want that too</p>
-        <p>Install it tonight, and by morning the archive has sorted itself. Free, no account, your photos never leave your computer.</p>
+        <p>Install it tonight, and by morning the archive has sorted itself. Free, no sign-up, and we never see your photos.</p>
       </div>
       <a class="btn primary big" href="#download">Download free</a>
     </div>
@@ -151,7 +155,7 @@
   <div class="wrap">
     <div class="head">
       <h2>It does the boring part</h2>
-      <p>Everything runs on your computer. No cloud, no account: your photos don't go anywhere.</p>
+      <p>Everything is computed on your computer, even photos from Google Drive. We have no server and collect no stats: your photos don't go anywhere else.</p>
     </div>
     <div class="log">
       <div>
@@ -182,11 +186,39 @@
   </div>
 </section>
 
+<section class="block" id="sources">
+  <div class="wrap">
+    <div class="head">
+      <h2>Wherever your photos live</h2>
+      <p>Folders on your computer, a NAS or Google Drive. The AI runs on your computer: your photos don't go to us or anyone else.</p>
+    </div>
+    <div class="flow">
+      <ul class="srcs" aria-label="Where photos come from">
+        <li class="src"><svg class="ic" aria-hidden="true"><use href="#ic-folder"/></svg><span><b>Folders</b><span>on this computer or a USB drive</span></span></li>
+        <li class="src"><svg class="ic" aria-hidden="true"><use href="#ic-nas"/></svg><span><b>NAS</b><span>a network folder, or <a href="#nas">the app as a server</a></span></span></li>
+        <li class="src"><svg class="ic" aria-hidden="true"><use href="#ic-gdrive"/></svg><span><b>Google Drive</b><span>your own account</span></span></li>
+      </ul>
+      <div class="pipe in" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="pc">
+        <p class="pc-h"><svg class="ic" aria-hidden="true"><use href="#ic-pc"/></svg><b>Your computer</b></p>
+        <div class="strip" aria-hidden="true">
+          <div class="edge t"><span>Mediasorter 400</span><span>sorted ▸</span></div>
+          <div class="frames">{{range split "people-1 sea-1 cat-3 cake-2"}}<div class="frame"><img src="/static/shots/{{.}}.svg" alt="" loading="lazy"></div>{{end}}</div>
+          <div class="edge b"><span>1A</span><span>2A</span><span>3A</span><span>4A</span></div>
+        </div>
+        <p class="pc-ai mono">The AI works here: faces, scenes, search</p>
+      </div>
+      <div class="pipe out" aria-hidden="true"></div>
+      <div class="nope" aria-hidden="true"><span>To us or anyone else</span><svg class="marks x"><use href="#cross"/></svg><span class="pencil">nothing goes out</span></div>
+    </div>
+  </div>
+</section>
+
 <section class="block" id="download">
   <div class="wrap">
     <div class="head">
       <h2>Download</h2>
-      <p>{{template "license" "Free for personal use"}}. On first launch the app downloads its AI models once, about 2 GB. After that it needs no internet.</p>
+      <p>{{template "license" "Free for personal use"}}. On first launch the app downloads its AI models once, about 2 GB. After that it needs the internet only to read Google Drive.</p>
     </div>
     {{with .Release}}
     <div class="platforms" data-island="platforms" data-files="{{json .Files}}">
@@ -236,9 +268,15 @@
         <p>Not yet: the app's interface is in Russian for now, this page is ahead of it. Search already understands
           English, so "cake with candles" works.</p></details>
       <details><summary>Do my photos get sent anywhere?</summary>
-        <p>No. The AI models run right on your computer: faces, scenes and search are all computed there. No cloud,
-          no account, and the app collects no stats. It needs the internet once, to download the models,
-          about 2 GB. After that you can pull the cable.</p></details>
+        <p>Not to us and not to anyone else. Faces, scenes and search are all computed on your computer. We have no server,
+          no accounts and no stats. If you add a Google Drive folder, the app downloads those photos from your own Drive
+          to your computer to look at them, and keeps the originals you open in a cache, up to the size you set.
+          The internet is needed once to download the models, about 2 GB, and then to read Drive. With local folders
+          you can pull the cable after the download.</p></details>
+      <details><summary>Why does Google ask for access to my Drive?</summary>
+        <p>So the app can read the folders you pick. Mediasorter asks for read-only access: it can't move, rename or delete
+          anything on your Drive. The photos go from your Drive straight to the app on your computer, we never get them.
+          Google may warn that the app isn't verified yet: that's expected, click Advanced and continue.</p></details>
       <details><summary>Will it delete anything?</summary>
         <p>Only what you delete yourself. Deleted files move to the <code>_photosorter_deleted</code> folder next to your archive,
           and Ctrl+Z brings back your last steps. The space frees up when you delete that folder yourself.</p></details>

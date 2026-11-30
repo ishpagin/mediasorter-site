@@ -1,6 +1,6 @@
 # Mediasorter
 
-> Mediasorter is a free, open-source desktop app for Windows, macOS (Apple Silicon) and Linux that sorts a home photo and video archive locally: it groups photos by people (face recognition), sorts them into 32 scene categories, finds shots by a text description, and stacks series and duplicates. The AI models run on the user's computer, with no cloud and no account.
+> Mediasorter is a free, open-source desktop app for Windows, macOS (Apple Silicon) and Linux that sorts a home photo and video archive from local folders, a NAS or Google Drive: it groups photos by people (face recognition), sorts them into 32 scene categories, finds shots by a text description, and stacks series and duplicates. The AI models run on the user's computer; photos are not sent to the developer or any third party.
 
 ## What it does
 
@@ -16,7 +16,7 @@ The app interface is in Russian for now.
 
 ## Privacy
 
-Faces, scenes and search are computed on the user's computer. No cloud, no account, no telemetry. The internet is needed once, to download the AI models (about 2 GB) on first launch. Names and collections are stored in a local database: `%LOCALAPPDATA%\Mediasorter` on Windows, `~/Library/Caches/Mediasorter` on macOS, `~/.cache/mediasorter` on Linux.
+Faces, scenes and text search are computed on the user's computer. Photos are never sent to the developer or to any third-party server: there is no account system, no telemetry and no developer-run server. Photo sources can be local folders, a NAS or Google Drive. For Google Drive the user signs in with Google inside the app and grants it read-only access to their Drive. The app downloads photos from the user's own Drive to the computer for analysis, deletes them after analysis, and caches opened originals up to a size limit the user sets. The internet is needed once to download the AI models (about 2 GB) and whenever Google Drive is read; local folders need no internet after that. Names and collections are stored in a local database: `%LOCALAPPDATA%\Mediasorter` on Windows, `~/Library/Caches/Mediasorter` on macOS, `~/.cache/mediasorter` on Linux.
 
 ## Platforms and requirements
 

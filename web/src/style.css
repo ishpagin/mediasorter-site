@@ -68,13 +68,15 @@ header.top .wrap { display: flex; align-items: center; gap: 24px; }
 @media (max-width: 380px) { header.top .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip-path: inset(50%); white-space: nowrap; } }
 nav.links { display: flex; gap: 24px; font-size: 15px; }
-nav.links a { text-decoration: none; color: var(--muted); }
+nav.links a { text-decoration: none; color: var(--muted); white-space: nowrap; }
 nav.links a:hover { color: var(--ink); }
 /* Кадрик's den: he sits in #kadrik-den under the button and leans out past its edges */
 .hideout { position: relative; display: inline-flex; }
 #kadrik-den { position: absolute; inset: 0; z-index: 1; }
 #hideout { position: relative; z-index: 2; }
-@media (max-width: 760px) { nav.links { display: none; } header.top { padding-top: 20px; } header.top .wrap { gap: 12px; } }
+/* four section links fit next to the buttons only from about 1000px, in both languages */
+@media (max-width: 1000px) { nav.links { display: none; } }
+@media (max-width: 760px) { header.top { padding-top: 20px; } header.top .wrap { gap: 12px; } }
 
 /* the language switch: two links, the current one looks pressed like the theme buttons next to it */
 nav.lang { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--rule); border-radius: 19px; }
@@ -364,3 +366,68 @@ header.top.kadrik-out { overflow: visible; }
 @media (max-width: 600px) { .tip-body { position: fixed; left: 16px; right: 16px; bottom: 16px; width: auto; margin: 0; } }
 .tip-body a { color: var(--safe); }
 footer.foot .tip-body { left: auto; right: 0; }
+
+/* where photos come from: sources flow into your computer, nothing flows out.
+   Each source tile draws its own stub and its piece of the bus, so a new source is one more <li>. */
+.flow { --bus: 28px; --gap: 12px; --line: var(--base); display: grid; align-items: center;
+  grid-template-columns: 300px minmax(48px, 1fr) minmax(0, 440px) minmax(40px, .5fr) 170px; }
+.flow .srcs { list-style: none; margin: 0; padding: 0 var(--bus) 0 0; display: grid; grid-auto-rows: 1fr; gap: var(--gap); }
+.flow .src { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px;
+  background: var(--sheet); border: 1px solid var(--rule); }
+.flow .src > span { display: grid; min-width: 0; line-height: 1.3; }
+.flow .src b { font-size: 16px; font-weight: 700; }
+.flow .src b + span { font-size: 14px; color: var(--muted); }
+.flow .src a { color: var(--ink); }
+.flow .ic { width: 26px; height: 26px; flex: none; color: var(--ink); }
+/* stub from the tile to the bus, and the tile's piece of the bus; the first and last pieces stop at their tile's middle */
+.flow .src::after, .flow .src::before { content: ""; position: absolute; background: var(--line); }
+.flow .src::after { left: 100%; top: 50%; width: calc(var(--bus) + 1px); height: 2px; margin-top: -1px; }
+.flow .src::before { left: calc(100% + var(--bus) - 1px); width: 2px; top: calc(-1px - var(--gap) / 2); bottom: calc(-1px - var(--gap) / 2); }
+.flow .src:first-child::before { top: calc(50% - 1px); }
+.flow .src:last-child::before { bottom: calc(50% - 1px); }
+
+/* the trunk into the computer; frames ride it in. Out of the computer: a dashed line that ends crossed out */
+.flow .pipe { position: relative; align-self: center; height: 14px; overflow: clip; }
+.flow .pipe::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--line); }
+.flow .pipe.out::before { background: repeating-linear-gradient(90deg, var(--muted) 0 6px, transparent 6px 12px); opacity: .6; }
+.flow .pipe i { position: absolute; inset: 0; transform: translateX(-100%); animation: feed 3.6s linear infinite; }
+.flow .pipe i::before { content: ""; position: absolute; right: 0; top: 2px; width: 14px; height: 10px; background: var(--film); box-shadow: inset 0 0 0 2px var(--edge); }
+.flow .pipe i:nth-child(2) { animation-delay: -1.2s; } .flow .pipe i:nth-child(3) { animation-delay: -2.4s; }
+@keyframes feed { to { transform: translateX(0); } }
+@keyframes feed-y { to { transform: translateY(0); } }
+
+.flow .pc { position: relative; padding: 18px 18px 16px; background: var(--sheet); border: 1.5px solid var(--ink);
+  box-shadow: 0 1px 0 rgba(0,0,0,.25), 0 18px 40px -24px rgba(0,0,0,.6); }
+.flow .pc-h { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+.flow .pc-h b { font: 600 18px/1.1 Unbounded, Manrope, sans-serif; }
+.flow .pc .strip { padding: 22px 8px; }
+.flow .pc .frame img { animation: none; }
+.flow .pc-ai { margin: 12px 0 0; font-size: 13px; color: var(--base); }
+
+.flow .nope { position: relative; padding: 18px 14px; border: 1.5px dashed var(--rule); color: var(--muted);
+  font-size: 15px; line-height: 1.3; text-align: center; }
+/* the text sits over the pencil cross so it stays readable through it */
+.flow .nope > span:first-child { position: relative; z-index: 1; color: var(--ink); text-shadow: 0 0 3px var(--bg), 0 0 6px var(--bg); }
+.flow .nope .marks.x { left: 4%; top: 4%; width: 92%; height: 92%; opacity: .7; }
+.flow .nope .pencil { position: absolute; left: 0; right: 0; top: calc(100% + 6px); font-size: 20px; line-height: 1.1; }
+
+/* below 1000px the flow turns vertical: a rail down the left from the tiles, through the computer, to the crossed-out box */
+@media (max-width: 1000px) {
+  .flow { --bus: 28px; grid-template-columns: minmax(0, 1fr); align-items: stretch; max-width: 560px; }
+  .flow .srcs { padding: 0 0 0 var(--bus); }
+  .flow .src::after { left: calc(10px - var(--bus)); width: calc(var(--bus) - 10px); }
+  .flow .src::before { left: calc(10px - var(--bus)); }
+  .flow .src:last-child::before { bottom: -1px; }
+  .flow .src:first-child:last-child::before { top: calc(50% - 1px); }
+  .flow .pipe { height: 48px; }
+  .flow .pipe::before { left: 11px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+  .flow .pipe.out { height: 36px; }
+  .flow .pipe.out::before { background: repeating-linear-gradient(180deg, var(--muted) 0 6px, transparent 6px 12px); }
+  .flow .pipe i { transform: translateY(-100%); animation-name: feed-y; }
+  .flow .pipe i::before { right: auto; left: 7px; top: auto; bottom: 0; width: 10px; height: 14px; }
+  .flow .nope { justify-self: start; max-width: calc(100% - 130px); padding: 14px 16px; text-align: left; } /* 130px: room for the note */
+  /* the note moves beside the box, and wraps if a phone is narrow */
+  .flow .nope .pencil { left: calc(100% + 14px); right: auto; top: 50%; width: 5.5em; transform: translateY(-50%) rotate(-4deg); }
+}
+@media (prefers-reduced-motion: reduce) { .flow .pipe i { display: none; } }
+.flow > * { min-width: 0; }
