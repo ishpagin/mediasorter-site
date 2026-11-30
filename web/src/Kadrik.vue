@@ -448,6 +448,12 @@ function petted() {
   later(2200, () => (mode.value = 'follow'))
 }
 
+// a narrowed window would leave him off screen until he moves
+function onResize() {
+  ceiling()
+  x.value = Math.max(0, Math.min(x.value, innerWidth - W - 8))
+}
+
 onMounted(() => {
   home()
   ceiling()
@@ -455,6 +461,7 @@ onMounted(() => {
   addEventListener('pointermove', onMove, { passive: true })
   document.documentElement.addEventListener('pointerleave', onLeave)
   addEventListener('scroll', onScroll, { passive: true })
+  addEventListener('resize', onResize, { passive: true })
   const hb = document.getElementById('hideout')
   hb?.addEventListener('pointerenter', onButton)
   hb?.addEventListener('pointerleave', onButton)
@@ -467,6 +474,7 @@ onBeforeUnmount(() => {
   removeEventListener('pointermove', onMove)
   document.documentElement.removeEventListener('pointerleave', onLeave)
   removeEventListener('scroll', onScroll)
+  removeEventListener('resize', onResize)
   const hb = document.getElementById('hideout')
   hb?.removeEventListener('pointerenter', onButton)
   hb?.removeEventListener('pointerleave', onButton)

@@ -176,7 +176,7 @@ func ld(lang string, r *Release, faq []QA, desc string) map[string]any {
 		"applicationCategory": "MultimediaApplication",
 		"operatingSystem":     "Windows 10, Windows 11, macOS 11+ (Apple Silicon), Linux",
 		"offers":              map[string]any{"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-		"license":             "https://polyformproject.org/licenses/noncommercial/1.0.0/",
+		"license":             "https://polyformproject.org/licenses/noncommercial/1.0.0",
 		"downloadUrl":         "https://github.com/" + repo + "/releases/latest",
 		"image":               base + "/static/og-" + lang + ".png",
 		"inLanguage":          lang,
