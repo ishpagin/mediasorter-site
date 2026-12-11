@@ -28,7 +28,7 @@ import (
 const repo = "ishpagin/mediasorter"
 
 // revision: the commit this build came from, written by the deploy workflow ("dev" locally); sent as
-// X-Revision so the workflow can tell when Amvera has switched to it
+// X-Revision so the workflow can tell when velox has switched to it
 //
 //go:embed REVISION
 var revision string
