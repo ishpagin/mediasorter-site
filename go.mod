@@ -1,4 +1,4 @@
-module git.homenet.shpagin.dev/opensource/mediasorter-site
+module git.homenet.shpagin.dev/public-github/mediasorter-site
 
 go 1.25
 
